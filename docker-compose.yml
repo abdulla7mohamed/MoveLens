@@ -1,0 +1,47 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: movelens_Db
+    environment:
+      ACCEPT_EULA: Y
+      SA_PASSWORD: ${SA_PASSWORD}
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'SQL Server is now ready' /var/opt/mssql/log/errorlog || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - movelens_network
+    restart: unless-stopped
+
+  movelens.api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: movelens_api
+    ports:
+      - "${HTTP_PORT:-7000}:8080"
+      - "${HTTPS_PORT:-7001}:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:8080;https://+:8081"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=${DB_NAME};User Id=${DB_USER};Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - movelens_network
+    restart: unless-stopped
+
+networks:
+  movelens_network:
+    driver: bridge
+
+volumes:
+  sqlserver_data:
