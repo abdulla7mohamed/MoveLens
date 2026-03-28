@@ -40,4 +40,4 @@ jobs:
           $json | ConvertTo-Json -Depth 10 | Set-Content ./src/MoveLens.API/appsettings.json
 
       - name: Publish & Deploy
-        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true
+        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true /p:SelfContained=true /p:RuntimeIdentifier=win-x64
