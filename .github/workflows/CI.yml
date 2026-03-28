@@ -22,9 +22,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: |
-          dotnet restore ./MoveLens.slnx
-          dotnet restore ./src/MoveLens.API/MoveLens.API.csproj --runtime win-x64
+        run: dotnet restore ./MoveLens.slnx
 
       - name: Build
         run: dotnet build ./MoveLens.slnx --configuration Release --no-restore
@@ -38,5 +36,8 @@ jobs:
       - name: Set Environment
         run: echo "ASPNETCORE_ENVIRONMENT=Production" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Publish & Deploy
-        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true /p:SelfContained=true /p:RuntimeIdentifier=win-x64
+      - name: Publish
+        run: dotnet publish ./src/MoveLens.API/MoveLens.API.csproj --configuration Release --no-restore --output ./publish
+
+      - name: Deploy
+        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true
