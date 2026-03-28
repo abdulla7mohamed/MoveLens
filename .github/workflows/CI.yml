@@ -11,6 +11,7 @@ jobs:
     runs-on: windows-latest
     env:
       ConnectionStrings__DefaultConnection: ${{ secrets.CONNECTION_STRING }}
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
@@ -33,13 +34,4 @@ jobs:
         run: dotnet ef database update --project ./src/MoveLens.Infrastructure --startup-project ./src/MoveLens.API
 
       - name: Publish & Deploy
-        run: |
-          dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj `
-            /p:Configuration=Release `
-            /p:DeployOnBuild=true `
-            /p:WebPublishMethod=MSDeploy `
-            /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} `
-            /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} `
-            /p:UserName=${{ secrets.DEPLOY_USERNAME }} `
-            /p:Password=${{ secrets.DEPLOY_PASSWORD }} `
-            /p:AllowUntrustedCertificate=true
+        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true
