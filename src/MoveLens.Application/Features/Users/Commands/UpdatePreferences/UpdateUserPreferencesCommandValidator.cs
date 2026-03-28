@@ -6,7 +6,7 @@ public sealed class UpdateUserPreferencesCommandValidator : AbstractValidator<Up
 {
     public UpdateUserPreferencesCommandValidator()
     {
-        RuleFor(x => x.UserId)
+        RuleFor(x => x.IdentityId)
             .NotEmpty().WithMessage("User id is required.");
 
         RuleForEach(x => x.PreferredMoods)

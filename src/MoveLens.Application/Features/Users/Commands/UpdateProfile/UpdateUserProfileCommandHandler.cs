@@ -10,9 +10,10 @@ public sealed class UpdateUserProfileCommandHandler(IUserRepository userReposito
 {
     public async Task<Result<Updated>> Handle(UpdateUserProfileCommand command, CancellationToken ct)
     {
-        var user = await userRepository.FindByIdAsync(command.UserId, ct);
+      
+        var user = await userRepository.FindByIdentityIdAsync(command.IdentityId, ct);
         if (user is null)
-            return UserErrors.NotFound(command.UserId);
+            return UserErrors.NotFound(command.IdentityId);
 
         var result = user.UpdateProfile(command.FullName);
         if (result.IsError)

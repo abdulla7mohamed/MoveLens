@@ -6,7 +6,7 @@ public sealed class UpdateUserProfileCommandValidator : AbstractValidator<Update
 {
     public UpdateUserProfileCommandValidator()
     {
-        RuleFor(x => x.UserId)
+        RuleFor(x => x.IdentityId)
             .NotEmpty().WithMessage("User id is required.");
 
         RuleFor(x => x.FullName)

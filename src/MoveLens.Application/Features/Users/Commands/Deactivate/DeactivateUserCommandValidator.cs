@@ -6,7 +6,7 @@ public sealed class DeactivateUserCommandValidator : AbstractValidator<Deactivat
 {
     public DeactivateUserCommandValidator()
     {
-        RuleFor(x => x.UserId)
+        RuleFor(x => x.IdentityId)
             .NotEmpty().WithMessage("User id is required.");
     }
 }

@@ -5,7 +5,7 @@ using MoveLens.Domain.Users.Enums;
 namespace MoveLens.Application.Features.Users.Commands.UpdatePreferences;
 
 public sealed record UpdateUserPreferencesCommand(
-    Guid UserId,
+    string IdentityId,
     List<OutingMood> PreferredMoods,
     PreferredLanguage Language,
     decimal? MaxBudget,

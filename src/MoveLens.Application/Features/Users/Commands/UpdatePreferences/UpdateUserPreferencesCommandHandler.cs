@@ -11,9 +11,9 @@ public sealed class UpdateUserPreferencesCommandHandler(IUserRepository userRepo
 {
     public async Task<Result<Updated>> Handle(UpdateUserPreferencesCommand command, CancellationToken ct)
     {
-        var user = await userRepository.FindByIdAsync(command.UserId, ct);
+        var user = await userRepository.FindByIdentityIdAsync(command.IdentityId, ct);
         if (user is null)
-            return UserErrors.NotFound(command.UserId);
+            return UserErrors.NotFound(command.IdentityId);
 
         var preferences = UserPreferences.Create(
             command.PreferredMoods,

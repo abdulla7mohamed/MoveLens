@@ -39,10 +39,11 @@ public sealed class UsersController(ISender sender, IUser currentUser) : Control
         [FromBody] UpdateUserProfileRequest request,
         CancellationToken ct)
     {
-        if (!TryGetUserId(out var userId))
+
+        if (string.IsNullOrEmpty(currentUser.Id))
             return Unauthorized(ApiResponse<object>.FailResponse("User identity could not be resolved."));
 
-        var result = await sender.Send(new UpdateUserProfileCommand(userId, request.FullName), ct);
+        var result = await sender.Send(new UpdateUserProfileCommand( currentUser.Id, request.FullName), ct);
         return result.ToActionResult(_ => NoContent());
     }
 
@@ -52,11 +53,11 @@ public sealed class UsersController(ISender sender, IUser currentUser) : Control
         [FromBody] UpdateUserPreferencesRequest request,
         CancellationToken ct)
     {
-        if (!TryGetUserId(out var userId))
+        if (string.IsNullOrEmpty(currentUser.Id))
             return Unauthorized(ApiResponse<object>.FailResponse("User identity could not be resolved."));
-
+        Console.WriteLine("currentUser.Id: " + currentUser.Id);
         var result = await sender.Send(new UpdateUserPreferencesCommand(
-            userId,
+            currentUser.Id!,
             request.PreferredMoods,
             request.Language,
             request.MaxBudget,
@@ -67,17 +68,11 @@ public sealed class UsersController(ISender sender, IUser currentUser) : Control
     [HttpDelete("Deactivate")]
     public async Task<IActionResult> Deactivate(CancellationToken ct)
     {
-        if (!TryGetUserId(out var userId))
+        if (string.IsNullOrEmpty(currentUser.Id))
             return Unauthorized(ApiResponse<object>.FailResponse("User identity could not be resolved."));
 
-        var result = await sender.Send(new DeactivateUserCommand(userId), ct);
+        var result = await sender.Send(new DeactivateUserCommand(currentUser.Id!), ct);
         return result.ToActionResult(_ => NoContent());
     }
 
-    private bool TryGetUserId(out Guid userId)
-    {
-        userId = default;
-        return currentUser.Id is not null
-            && Guid.TryParse(currentUser.Id, out userId);
-    }
 }

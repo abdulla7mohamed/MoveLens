@@ -7,9 +7,9 @@ namespace MoveLens.Infrastructure.Persistence.Repositories;
 public sealed class UserRepository(AppDbContext context) : IUserRepository
 {
     public async Task<User?> FindByIdAsync(
-        Guid id,
+        string id,
         CancellationToken ct = default) =>
-        await context.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+        await context.Users.FirstOrDefaultAsync(u => u.Id.ToString() == id, ct);
 
     public async Task<User?> FindByIdentityIdAsync(
         string identityId,
@@ -23,14 +23,18 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
 
     public async Task AddAsync(
      User user,
-        CancellationToken ct = default) =>
+        CancellationToken ct = default)
+    {
         await context.Users.AddAsync(user, ct);
+        await context.SaveChangesAsync(ct);
 
-    public Task UpdateAsync(
+    }
+
+    public async Task UpdateAsync(
        User user,
         CancellationToken ct = default)
     {
         context.Users.Update(user);
-        return Task.CompletedTask;
+        await context.SaveChangesAsync(ct);
     }
 }

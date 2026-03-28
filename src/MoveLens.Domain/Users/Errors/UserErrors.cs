@@ -4,7 +4,7 @@ namespace MoveLens.Domain.Users.Errors;
 
 public static class UserErrors
 {
-    public static Error NotFound(Guid id) =>
+    public static Error NotFound(string id) =>
         Error.NotFound("User.NotFound", $"User with id '{id}' was not found.");
 
     public static Error AlreadyExists =>

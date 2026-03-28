@@ -11,9 +11,9 @@ public sealed class DeactivateUserCommandHandler(IUserRepository userRepository)
 {
     public async Task<Result<Deleted>> Handle(DeactivateUserCommand command, CancellationToken ct)
     {
-        var user = await userRepository.FindByIdAsync(command.UserId, ct);
+        var user = await userRepository.FindByIdentityIdAsync(command.IdentityId, ct);
         if (user is null)
-            return UserErrors.NotFound(command.UserId);
+            return UserErrors.NotFound(command.IdentityId);
 
         var result = user.Deactivate();
         if (result.IsError)
