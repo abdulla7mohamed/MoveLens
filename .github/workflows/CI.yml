@@ -33,14 +33,14 @@ jobs:
       - name: Apply Migrations
         run: dotnet ef database update --project ./src/MoveLens.Infrastructure --startup-project ./src/MoveLens.API
 
-      - name: Publish
-        run: dotnet publish ./src/MoveLens.API/MoveLens.API.csproj --configuration Release --no-build --output ./publish
-
-      - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.DEPLOY_SERVER }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
-          local-dir: ./publish/
-          server-dir: /site/wwwroot/
+      - name: Deploy via MSDeploy
+        run: |
+          dotnet publish ./src/MoveLens.API/MoveLens.API.csproj \
+            --configuration Release \
+            /p:DeployOnBuild=true \
+            /p:WebPublishMethod=MSDeploy \
+            /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} \
+            /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} \
+            /p:UserName=${{ secrets.DEPLOY_USERNAME }} \
+            /p:Password=${{ secrets.DEPLOY_PASSWORD }} \
+            /p:AllowUntrustedCertificate=true
