@@ -36,7 +36,7 @@ jobs:
       - name: Publish
         run: dotnet publish ./src/MoveLens.API/MoveLens.API.csproj --configuration Release --no-build --output ./publish
 
-      - name: Deploy via Web Deploy
+      - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.DEPLOY_SERVER }}
