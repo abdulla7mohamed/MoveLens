@@ -22,10 +22,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore ./MoveLens.slnx --runtime win-x64
+        run: dotnet restore ./MoveLens.slnx
 
       - name: Build
-        run: dotnet build ./MoveLens.slnx --configuration Release --no-restore /p:RuntimeIdentifier=win-x64
+        run: dotnet build ./MoveLens.slnx --configuration Release --no-restore
 
       - name: Install EF Tool
         run: dotnet tool install --global dotnet-ef
