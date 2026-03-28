@@ -22,7 +22,9 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore ./MoveLens.slnx
+        run: |
+          dotnet restore ./MoveLens.slnx
+          dotnet restore ./src/MoveLens.API/MoveLens.API.csproj --runtime win-x64
 
       - name: Build
         run: dotnet build ./MoveLens.slnx --configuration Release --no-restore
