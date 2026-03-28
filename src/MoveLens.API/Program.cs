@@ -8,7 +8,7 @@ using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
 
-ConfigureEnvironmentVariables(builder);
+//ConfigureEnvironmentVariables(builder);
 
 
 builder.Host.UseSerilog((context, config) =>
@@ -25,7 +25,7 @@ var app = builder.Build();
 
 await app.InitializeDatabaseAsync();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI(options =>
@@ -42,35 +42,33 @@ app.UseAuthorization();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.MapControllers();
 
+app.Run();
 
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-app.Run($"http://0.0.0.0:{port}");
+//static void ConfigureEnvironmentVariables(WebApplicationBuilder builder)
+//{
+//    // Connection String
+//    var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+//    if (!string.IsNullOrEmpty(connectionString))
+//    {
+//        builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
+//    }
 
-static void ConfigureEnvironmentVariables(WebApplicationBuilder builder)
-{
-    // Connection String
-    var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-    if (!string.IsNullOrEmpty(connectionString))
-    {
-        builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-    }
+//    // JWT Settings
+//    var jwtSecret = Environment.GetEnvironmentVariable("JwtSettings__Secret");
+//    if (!string.IsNullOrEmpty(jwtSecret))
+//    {
+//        builder.Configuration["JwtSettings:Secret"] = jwtSecret;
+//    }
 
-    // JWT Settings
-    var jwtSecret = Environment.GetEnvironmentVariable("JwtSettings__Secret");
-    if (!string.IsNullOrEmpty(jwtSecret))
-    {
-        builder.Configuration["JwtSettings:Secret"] = jwtSecret;
-    }
+//    var jwtIssuer = Environment.GetEnvironmentVariable("JwtSettings__Issuer");
+//    if (!string.IsNullOrEmpty(jwtIssuer))
+//    {
+//        builder.Configuration["JwtSettings:Issuer"] = jwtIssuer;
+//    }
 
-    var jwtIssuer = Environment.GetEnvironmentVariable("JwtSettings__Issuer");
-    if (!string.IsNullOrEmpty(jwtIssuer))
-    {
-        builder.Configuration["JwtSettings:Issuer"] = jwtIssuer;
-    }
-
-    var jwtAudience = Environment.GetEnvironmentVariable("JwtSettings__Audience");
-    if (!string.IsNullOrEmpty(jwtAudience))
-    {
-        builder.Configuration["JwtSettings:Audience"] = jwtAudience;
-    }
-}
+//    var jwtAudience = Environment.GetEnvironmentVariable("JwtSettings__Audience");
+//    if (!string.IsNullOrEmpty(jwtAudience))
+//    {
+//        builder.Configuration["JwtSettings:Audience"] = jwtAudience;
+//    }
+//}
