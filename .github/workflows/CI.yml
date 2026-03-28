@@ -1,9 +1,16 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
 jobs:
   publish:
     runs-on: windows-latest
     env:
       ConnectionStrings__DefaultConnection: ${{ secrets.CONNECTION_STRING }}
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
