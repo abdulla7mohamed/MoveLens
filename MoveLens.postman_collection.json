@@ -1,0 +1,281 @@
+{
+  "info": {
+    "_postman_id": "27e8b0d8-3be3-49d2-b898-c29b74a6c875",
+    "name": "MoveLens",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40020366",
+    "_collection_link": "https://go.postman.co/collection/40020366-27e8b0d8-3be3-49d2-b898-c29b74a6c875?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// اقرأ Response\r",
+                  "let jsonData = pm.response.json();\r",
+                  "\r",
+                  "// تحقق أن الرد يحتوي على التوكن الجديد\r",
+                  "if (jsonData.data && jsonData.data.accessToken && jsonData.data.refreshToken) {\r",
+                  "    // حدث المتغيرات في Environment بالاسم اللي استخدمناه قبل كده\r",
+                  "    pm.environment.set(\"access_token\", jsonData.data.accessToken);\r",
+                  "    pm.environment.set(\"refresh_token\", jsonData.data.refreshToken);\r",
+                  "\r",
+                  "    console.log(\"New tokens updated successfully!\");\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"Password123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regster",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"fullName\": \"Abdullah Hashim\",\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"Password123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/Register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "Register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "refresh-token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();\r",
+                  "\r",
+                  "if (jsonData.data && jsonData.data.accessToken && jsonData.data.refreshToken) {\r",
+                  "    pm.environment.set(\"access_token\", jsonData.data.accessToken);\r",
+                  "    pm.environment.set(\"refresh_token\", jsonData.data.refreshToken);\r",
+                  "    console.log(\"Tokens refreshed successfully!\");\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"refreshToken\": \"{{refresh_token}}\",\r\n  \"expiredAccessToken\": \"{{access_token}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/refresh-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "refresh-token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GetUserProfile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Users/GetUserProfile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "GetUserProfile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UpdateUserProfile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"fullName\": \"Abdullah H. Updated\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Users/UpdateUserProfile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "UpdateUserProfile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UpdateUserPrefrences",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"preferredMoods\": [1, 2],\r\n  \"language\": \"Arabic\",\r\n  \"maxBudget\": 500,\r\n  \"favoriteGovernorates\": [\"Cairo\", \"Giza\"]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Users/UpdateUserPrefrences",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "UpdateUserPrefrences"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Users/Deactivate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "Deactivate"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
