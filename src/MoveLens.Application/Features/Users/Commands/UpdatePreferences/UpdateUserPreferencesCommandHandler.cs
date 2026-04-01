@@ -21,6 +21,7 @@ public sealed class UpdateUserPreferencesCommandHandler(IUserRepository userRepo
             command.MaxBudget,
             command.FavoriteGovernorates);
 
+
         var result = user.UpdatePreferences(preferences);
         if (result.IsError)
             return result.Errors;

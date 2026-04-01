@@ -8,4 +8,8 @@
     <Project Path="src/MoveLens.Domain/MoveLens.Domain.csproj" />
     <Project Path="src/MoveLens.Infrastructure/MoveLens.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/MoveLens.Application.UnitTests/MoveLens.Application.UnitTests.csproj" />
+    <Project Path="Tests/MoveLens.UnitTests/MoveLens.Domain.UnitTests.csproj" />
+  </Folder>
 </Solution>
