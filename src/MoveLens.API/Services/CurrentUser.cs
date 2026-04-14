@@ -1,5 +1,5 @@
 ﻿using System.Security.Claims;
-using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
 
 namespace MoveLens.Api.Services;
 

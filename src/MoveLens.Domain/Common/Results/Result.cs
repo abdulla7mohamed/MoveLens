@@ -11,8 +11,10 @@ public static class Result
     public static Created Created => default;
     public static Deleted Deleted => default;
     public static Updated Updated => default;
-}
 
+    public static Result<T> Failure<T>(Error error) => Result<T>.FromError(error);
+    public static Result<T> Failure<T>(List<Error> errors) => Result<T>.FromErrors(errors);
+}
 public sealed class Result<TValue> : IResult<TValue>
 {
     private readonly TValue? _value = default;
@@ -73,7 +75,10 @@ public sealed class Result<TValue> : IResult<TValue>
 
         IsSuccess = true;
     }
-
+    public static Result<TValue> FromSuccess(TValue value) => new(value);
+    public static Result<TValue> FromError(Error error) => new(error);
+    public static Result<TValue> FromErrors(List<Error> errors) => new(errors);
+    public static Result<TValue> FromErrors(params Error[] errors) => new(errors.ToList());
     public bool IsError => !IsSuccess;
 
     public List<Error> Errors => IsError ? _errors! : [];

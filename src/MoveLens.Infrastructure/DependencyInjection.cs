@@ -5,11 +5,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
+using MoveLens.Application.Common.Interfaces.Notifications;
+using MoveLens.Application.Common.Settings;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Infrastructure.Identity;
+using MoveLens.Infrastructure.Notifications;
 using MoveLens.Infrastructure.Persistence;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using MoveLens.Infrastructure.Persistence.Repositories;
+using MoveLens.Infrastructure.Services;
+using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -22,18 +28,38 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-
         JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+
         services
+            .AddSettings(configuration)
             .AddDatabase(configuration)
-            .AddIdentityCore()
+            .AddIdentityServices()
             .AddJwtAuthentication(configuration)
-            .AddRepositories();
+            .AddRepositories()
+            .AddEmailService()
+            .AddSocialAuth();
 
         return services;
     }
 
+    private static IServiceCollection AddSettings(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.Configure<JwtSettings>(
+            configuration.GetSection(JwtSettings.SectionName));
 
+        services.Configure<OtpSettings>(
+            configuration.GetSection(OtpSettings.SectionName));
+
+        services.Configure<GmailSettings>(
+            configuration.GetSection(GmailSettings.SectionName));
+
+        services.Configure<SocialAuthSettings>(
+            configuration.GetSection(SocialAuthSettings.SectionName));
+
+        return services;
+    }
 
     private static IServiceCollection AddDatabase(
         this IServiceCollection services,
@@ -44,84 +70,94 @@ public static class DependencyInjection
                 configuration.GetConnectionString("DefaultConnection"),
                 sql => sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
 
-   
         services.AddScoped<IAppDbContext>(sp =>
             sp.GetRequiredService<AppDbContext>());
 
-    
         services.AddScoped<AppDbContextInitializer>();
-
         return services;
     }
 
-
-    private static IServiceCollection AddIdentityCore(this IServiceCollection services)
+    private static IServiceCollection AddIdentityServices(
+        this IServiceCollection services)
     {
         services
             .AddIdentity<AppUser, IdentityRole>(options =>
             {
-                // Password
                 options.Password.RequiredLength = 8;
                 options.Password.RequireDigit = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = false;
-
-                // Lockout
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-
-                // User
                 options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = false;
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
 
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IOtpService, OtpService>();
 
         return services;
     }
-
-
 
     private static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var jwtSettings = configuration.GetSection("JwtSettings");
+        var jwt = configuration
+            .GetSection(JwtSettings.SectionName)
+            .Get<JwtSettings>()!;
 
         services
-            .AddAuthentication(options =>
+            .AddAuthentication(o =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddJwtBearer(options =>
+            .AddJwtBearer(o =>
             {
-                options.TokenValidationParameters = new TokenValidationParameters
+                o.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtSettings["Issuer"],
-                    ValidAudience = jwtSettings["Audience"],
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(jwtSettings["Secret"]!)),
+                        Encoding.UTF8.GetBytes(jwt.SecretKey)),
                     ClockSkew = TimeSpan.Zero,
                     NameClaimType = ClaimTypes.NameIdentifier,
                 };
             });
 
         services.AddScoped<ITokenProvider, TokenProvider>();
-
         return services;
     }
-
 
     private static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
+        return services;
+    }
 
+    private static IServiceCollection AddEmailService(this IServiceCollection services)
+    {
+        services.AddScoped<IEmailService, GmailEmailService>();
+        services.AddScoped<IEmailTempService, EmailTemplateService>();
+        return services;
+    }
+
+    private static IServiceCollection AddSocialAuth(this IServiceCollection services)
+    {
+        services.AddHttpClient("Facebook", client =>
+        {
+            client.BaseAddress = new Uri("https://graph.facebook.com/v19.0/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
+        services.AddScoped<ISocialAuthService, SocialAuthService>();
         return services;
     }
 }

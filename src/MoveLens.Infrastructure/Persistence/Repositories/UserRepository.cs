@@ -26,15 +26,21 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
         CancellationToken ct = default)
     {
         await context.Users.AddAsync(user, ct);
-        await context.SaveChangesAsync(ct);
-
     }
 
-    public async Task UpdateAsync(
+    public Task UpdateAsync(
        User user,
         CancellationToken ct = default)
     {
         context.Users.Update(user);
-        await context.SaveChangesAsync(ct);
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAsync(
+        User user,
+        CancellationToken ct = default)
+    {
+        context.Users.Remove(user);
+        return Task.CompletedTask;
     }
 }

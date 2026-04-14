@@ -5,6 +5,7 @@ using NSubstitute;
 using Xunit;
 using User = MoveLens.Domain.Users.Entities.User;
 using MoveLens.Domain.Users.ValueObjects;
+using MoveLens.Application.Common.Interfaces;
 
 namespace MoveLens.Application.UnitTests.Users.Commands;
 
@@ -12,11 +13,13 @@ public class UpdateUserProfileCommandHandlerTests
 {
     private readonly IUserRepository _userRepositoryMock;
     private readonly UpdateUserProfileCommandHandler _handler;
+    private readonly IAppDbContext _context;
 
     public UpdateUserProfileCommandHandlerTests()
     {
         _userRepositoryMock = Substitute.For<IUserRepository>();
-        _handler = new UpdateUserProfileCommandHandler(_userRepositoryMock);
+        _context = Substitute.For<IAppDbContext>();
+        _handler = new UpdateUserProfileCommandHandler(_userRepositoryMock,_context);
     }
 
     [Fact]

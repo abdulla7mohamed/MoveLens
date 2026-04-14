@@ -5,14 +5,14 @@ using MoveLens.Infrastructure;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using Serilog;
 
+DotNetEnv.Env.Load();
 var builder = WebApplication.CreateBuilder(args);
 
-
-//ConfigureEnvironmentVariables(builder);
-
-
-builder.Host.UseSerilog((context, config) =>
-    config.ReadFrom.Configuration(context.Configuration));
+builder.Host.UseSerilog((context, Configuration) =>
+{
+    Configuration
+    .ReadFrom.Configuration(context.Configuration);
+});
 
 builder.Services.AddTransient<GlobalExceptionMiddleware>();
 builder.Services
@@ -37,6 +37,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 
 app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<GlobalExceptionMiddleware>();
@@ -44,31 +45,3 @@ app.MapControllers();
 
 app.Run();
 
-//static void ConfigureEnvironmentVariables(WebApplicationBuilder builder)
-//{
-//    // Connection String
-//    var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-//    if (!string.IsNullOrEmpty(connectionString))
-//    {
-//        builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-//    }
-
-//    // JWT Settings
-//    var jwtSecret = Environment.GetEnvironmentVariable("JwtSettings__Secret");
-//    if (!string.IsNullOrEmpty(jwtSecret))
-//    {
-//        builder.Configuration["JwtSettings:Secret"] = jwtSecret;
-//    }
-
-//    var jwtIssuer = Environment.GetEnvironmentVariable("JwtSettings__Issuer");
-//    if (!string.IsNullOrEmpty(jwtIssuer))
-//    {
-//        builder.Configuration["JwtSettings:Issuer"] = jwtIssuer;
-//    }
-
-//    var jwtAudience = Environment.GetEnvironmentVariable("JwtSettings__Audience");
-//    if (!string.IsNullOrEmpty(jwtAudience))
-//    {
-//        builder.Configuration["JwtSettings:Audience"] = jwtAudience;
-//    }
-//}

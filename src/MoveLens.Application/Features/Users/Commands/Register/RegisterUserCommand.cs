@@ -12,10 +12,9 @@ namespace MoveLens.Application.Features.Users.Commands.Register
     public sealed record RegisterUserCommand(
         string FullName,
         string Email,
-        string Password
+        string Password,
+        string ConfirmPassword
     ) : IRequest<Result<RegisterUserResponse>>;
-
-
 
 
 

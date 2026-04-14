@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using MoveLens.Application.Common.Interfaces;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Domain.Users.Errors;
@@ -6,7 +7,7 @@ using MoveLens.Domain.Users.ValueObjects;
 
 namespace MoveLens.Application.Features.Users.Commands.UpdatePreferences;
 
-public sealed class UpdateUserPreferencesCommandHandler(IUserRepository userRepository)
+public sealed class UpdateUserPreferencesCommandHandler(IUserRepository userRepository,IAppDbContext context)
     : IRequestHandler<UpdateUserPreferencesCommand, Result<Updated>>
 {
     public async Task<Result<Updated>> Handle(UpdateUserPreferencesCommand command, CancellationToken ct)
@@ -27,6 +28,9 @@ public sealed class UpdateUserPreferencesCommandHandler(IUserRepository userRepo
             return result.Errors;
 
         await userRepository.UpdateAsync(user, ct);
+       await context.SaveChangesAsync();
         return Result.Updated;
     }
+ 
+
 }

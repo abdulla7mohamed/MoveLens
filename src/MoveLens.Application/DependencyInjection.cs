@@ -18,10 +18,11 @@ namespace MoveLens.Application
             services.AddMediatR(cfg =>
             {
                 cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+
+                cfg.AddOpenRequestPreProcessor(typeof(LoggingBehaviour<>));
                 cfg.AddOpenBehavior(typeof(ValidationBehaviour<,>));
                 cfg.AddOpenBehavior(typeof(PerformanceBehaviour<,>));
                 cfg.AddOpenBehavior(typeof(UnhandledExceptionBehaviour<,>));
-                //cfg.AddOpenBehavior(typeof(CachingBehavior<,>));
             });
 
             services.AddAutoMapper(cfg =>
@@ -29,5 +30,6 @@ namespace MoveLens.Application
             return services;
         }
     }
+     
 
-}
+    }

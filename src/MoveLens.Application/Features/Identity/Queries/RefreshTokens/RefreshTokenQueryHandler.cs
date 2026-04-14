@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Errors;
 using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Features.Identity.Queries.RefreshTokens;
 using MoveLens.Domain.Common.Results;
 using System.Security.Claims;
@@ -40,6 +41,9 @@ public sealed class RefreshTokenQueryHandler(
             logger.LogError("Refresh token expired or not found for user {UserId}", userId);
             return ApplicationErrors.Token.RefreshTokenExpired;
         }
+
+        context.RefreshTokens.Remove(refreshToken);
+        await context.SaveChangesAsync(ct);
 
         var userResult = await identityService.GetUserByIdAsync(userId, ct);
         if (userResult.IsError)

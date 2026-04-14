@@ -4,7 +4,7 @@
 
 using MediatR;
 using Microsoft.Extensions.Logging;
-using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Features.Identity.Dtos;
 using MoveLens.Domain.Common.Results;
 

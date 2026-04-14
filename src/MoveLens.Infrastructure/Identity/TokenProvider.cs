@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Features.Identity;
 using MoveLens.Application.Features.Identity.Dtos;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Identity;
+using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -14,41 +16,50 @@ using System.Text;
 namespace MoveLens.Infrastructure.Identity;
 
 public sealed class TokenProvider(
-    IConfiguration configuration,
+    IOptions<JwtSettings> jwtOptions,
     IAppDbContext context)
     : ITokenProvider
 {
+    private readonly JwtSettings _jwtSettings = jwtOptions.Value;
+
     public async Task<Result<TokenResponse>> GenerateJwtTokenAsync(
         AppUserDto user,
         CancellationToken ct = default)
     {
-        var jwtSettings = configuration.GetSection("JwtSettings");
-
-        var issuer = jwtSettings["Issuer"]!;
-        var audience = jwtSettings["Audience"]!;
-        var secret = jwtSettings["Secret"]!;
-        var expires = DateTime.UtcNow.AddMinutes(
-            int.Parse(jwtSettings["TokenExpirationInMinutes"]!));
-
+        var expires = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpiryMinutes);
 
         var claims = new List<Claim>
         {
-           new(JwtRegisteredClaimNames.Sub,   user.UserId),
+            new(ClaimTypes.NameIdentifier, user.UserId),
+            new(JwtRegisteredClaimNames.Sub, user.UserId),
             new(JwtRegisteredClaimNames.Email, user.Email),
-            new(JwtRegisteredClaimNames.Jti,   Guid.NewGuid().ToString()),
+            new(ClaimTypes.Email, user.Email),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
-        foreach (var role in user.Roles) claims.Add(new Claim(ClaimTypes.Role, role));
-        foreach (var claim in user.Claims) claims.Add(claim);
+        foreach (var role in user.Roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        foreach (var claim in user.Claims)
+        {
+            if (claims.Any(existing => existing.Type == claim.Type && existing.Value == claim.Value))
+            {
+                continue;
+            }
+
+            claims.Add(claim);
+        }
 
         var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
             Expires = expires,
-            Issuer = issuer,
-            Audience = audience,
+            Issuer = _jwtSettings.Issuer,
+            Audience = _jwtSettings.Audience,
             SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey)),
                 SecurityAlgorithms.HmacSha256Signature),
         };
 
@@ -56,7 +67,6 @@ public sealed class TokenProvider(
         var securityToken = tokenHandler.CreateToken(descriptor);
         var accessToken = tokenHandler.WriteToken(securityToken);
 
-        // ── Refresh Token ─────────────────────────────────────────────────
         await context.RefreshTokens
             .Where(rt => rt.UserId == user.UserId)
             .ExecuteDeleteAsync(ct);
@@ -65,39 +75,39 @@ public sealed class TokenProvider(
             Guid.NewGuid(),
             GenerateRefreshToken(),
             user.UserId,
-            DateTimeOffset.UtcNow.AddDays(7));
+            DateTimeOffset.UtcNow.AddDays(_jwtSettings.RefreshExpiryDays));
 
         if (!refreshTokenResult.IsSuccess)
+        {
             return Error.Unexpected(
                 "Token.GenerationFailed",
                 "An error occurred while generating the token.");
+        }
 
         context.RefreshTokens.Add(refreshTokenResult.Value);
         await context.SaveChangesAsync(ct);
 
-        return new TokenResponse
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshTokenResult.Value.Token,
-            ExpiresOnUtc = expires,
-        };
+        return new TokenResponse(
+            accessToken,
+            refreshTokenResult.Value.Token!,
+            expires
+        );
     }
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string expiredAccessToken)
     {
-        var jwtSettings = configuration.GetSection("JwtSettings");
-
         var parameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtSettings["Secret"]!)),
+                Encoding.UTF8.GetBytes(_jwtSettings.SecretKey)),
             ValidateIssuer = true,
-            ValidIssuer = jwtSettings["Issuer"],
+            ValidIssuer = _jwtSettings.Issuer,
             ValidateAudience = true,
-            ValidAudience = jwtSettings["Audience"],
+            ValidAudience = _jwtSettings.Audience,
             ValidateLifetime = false,
             ClockSkew = TimeSpan.Zero,
+            NameClaimType = ClaimTypes.NameIdentifier,
         };
 
         try
@@ -109,11 +119,16 @@ public sealed class TokenProvider(
                 !jwt.Header.Alg.Equals(
                     SecurityAlgorithms.HmacSha256,
                     StringComparison.OrdinalIgnoreCase))
+            {
                 return null;
+            }
 
             return principal;
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 
     private static string GenerateRefreshToken() =>

@@ -3,7 +3,7 @@ using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Application.Features.Users.Commands.Register;
 using MoveLens.Application.Features.Users.Dtos;
 using MoveLens.Domain.Common.Results;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using AutoMapper;
 using NSubstitute;
 using Xunit;
@@ -11,6 +11,8 @@ using User = MoveLens.Domain.Users.Entities.User;
 using MoveLens.Domain.Users.ValueObjects;
 
 using MoveLens.Application.Features.Identity.Dtos;
+using MoveLens.Application.Common.Interfaces.Notifications;
+using MoveLens.Application.Common.Interfaces.Identity;
 
 namespace MoveLens.Application.UnitTests.Users.Commands;
 
@@ -20,8 +22,10 @@ public class RegisterUserCommandHandlerTests
     private readonly IUserRepository _userRepositoryMock;
     private readonly IAppDbContext _contextMock;
     private readonly IMapper _mapperMock;
+    private readonly IOtpService _otpServiceMock;
     private readonly RegisterUserCommandHandler _handler;
 
+    // Refining constructor arguments to match expected types
     public RegisterUserCommandHandlerTests()
     {
         _identityServiceMock = Substitute.For<IIdentityService>();
@@ -31,19 +35,19 @@ public class RegisterUserCommandHandlerTests
 
         _handler = new RegisterUserCommandHandler(
             _identityServiceMock,
-            _userRepositoryMock,
-            _contextMock,
+            Substitute.For<IOtpService>(),
+            Substitute.For<IUserRepository>(),
             _mapperMock,
-            NullLogger<RegisterUserCommandHandler>.Instance);
+            Substitute.For<ILogger<RegisterUserCommandHandler>>());
     }
 
     [Fact]
     public async Task Handle_WithValidCommand_ReturnsSuccessResult()
     {
         // Arrange
-        var command = new RegisterUserCommand("test@test.com", "password", "John Doe");
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
         var authModel = new AppUserDto("identity-123", "test@test.com", new List<string>(), new List<System.Security.Claims.Claim>());
-        
+
         _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
             .Returns(authModel);
 
@@ -63,7 +67,7 @@ public class RegisterUserCommandHandlerTests
     public async Task Handle_WhenIdentityFails_ReturnsErrorResult()
     {
         // Arrange
-        var command = new RegisterUserCommand("test@test.com", "password", "John Doe");
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
         var identityError = (Result<AppUserDto>)Error.Failure("Identity.Failed", "Failed");
         
         _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
@@ -75,5 +79,20 @@ public class RegisterUserCommandHandlerTests
         // Assert
         Assert.False(result.IsSuccess);
         Assert.Equal("Identity.Failed", result.TopError.Code);
+    }
+
+    [Fact]
+    public async Task Handle_WhenOtpSendingFails_RollsRegistrationBack()
+    {
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
+        var authModel = new AppUserDto("identity-123", "test@test.com", new List<string>(), new List<System.Security.Claims.Claim>());
+
+        _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
+            .Returns(authModel);
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        await _userRepositoryMock.Received(1).DeleteAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
     }
 }

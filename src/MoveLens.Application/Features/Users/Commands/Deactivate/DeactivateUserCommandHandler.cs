@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using MoveLens.Application.Common.Interfaces;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Domain.Users.Entities;
@@ -6,7 +7,7 @@ using MoveLens.Domain.Users.Errors;
 
 namespace MoveLens.Application.Features.Users.Commands.Deactivate;
 
-public sealed class DeactivateUserCommandHandler(IUserRepository userRepository)
+public sealed class DeactivateUserCommandHandler(IUserRepository userRepository,IAppDbContext context)
     : IRequestHandler<DeactivateUserCommand, Result<Deleted>>
 {
     public async Task<Result<Deleted>> Handle(DeactivateUserCommand command, CancellationToken ct)
@@ -20,6 +21,7 @@ public sealed class DeactivateUserCommandHandler(IUserRepository userRepository)
             return result.Errors;
 
         await userRepository.UpdateAsync(user, ct);
+       await context.SaveChangesAsync();
         return Result.Deleted;
     }
 }

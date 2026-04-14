@@ -1,8 +1,8 @@
-﻿
+﻿using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi.Models;
-using MoveLens.Api.Filters;
 using MoveLens.Api.Services;
-using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
+using System.Threading.RateLimiting;
 
 namespace MoveLens.Api;
 
@@ -10,14 +10,31 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
-        services
-            .AddControllers(options => options.Filters.Add<ValidationFilter>())
+        services.AddControllers().
+            AddJsonOptions(option =>
+            {
+                option.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+            })
             .ConfigureApiBehaviorOptions(o =>
                 o.SuppressModelStateInvalidFilter = true);
 
         services.AddEndpointsApiExplorer();
         services.AddHttpContextAccessor();
         services.AddScoped<IUser, CurrentUser>();
+
+        services.AddRateLimiter(options =>
+        {
+            options.AddFixedWindowLimiter("auth", limiter =>
+            {
+                limiter.PermitLimit = 5;
+                limiter.Window = TimeSpan.FromMinutes(1);
+                limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                limiter.QueueLimit = 0;
+            });
+
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        });
+
         services.AddSwaggerWithJwt();
 
         return services;

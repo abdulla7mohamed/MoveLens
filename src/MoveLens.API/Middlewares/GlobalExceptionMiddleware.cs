@@ -32,7 +32,7 @@ namespace MoveLens.API.Middlewares
                 var problemDetails = new ProblemDetails()
                 {
                     Title = "Internal Server Error",
-                    Detail = ex.Message,
+                    Detail = "Un Expected Error Occurred",
                     Status = (int)HttpStatusCode.InternalServerError,
                     Instance = context.Request.Path
                 };

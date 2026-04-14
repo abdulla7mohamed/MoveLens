@@ -18,7 +18,6 @@ public static class ApplicationErrors
         public static Error GenerationFailed =>
             Error.Unexpected("Token.GenerationFailed", "An error occurred while generating the token.");
     }
-
     public static class Auth
     {
         public static Error InvalidCredentials =>
@@ -35,4 +34,41 @@ public static class ApplicationErrors
         public static Error NotFound(string identityId) =>
             Error.NotFound("User.NotFound", $"User with identity id '{identityId}' was not found.");
     }
+    public static class Otp
+    {
+        public static Error Invalid =>
+           Error.Validation("Otp.Invalid", "The OTP code is invalid or has expired.");
+
+        public static Error SendFailed =>
+            Error.Unexpected("Otp.SendFailed", "Failed to send OTP email. Please try again.");
+
+        public static Error AlreadyVerified =>
+            Error.Conflict("Otp.AlreadyVerified", "This email is already verified.");
+
+        public static Error TooManyRequests =>
+            Error.Failure("Otp.TooManyRequests", "Too many OTP requests. Please wait before trying again.");
+    }
+    public static class SocialAuth
+    {
+        public static Error InvalidToken =>
+            Error.Unauthorized(
+                "SocialAuth.InvalidToken",
+                "The provided social token is invalid or has expired.");
+
+        public static Error ProviderNotSupported =>
+            Error.Validation(
+                "SocialAuth.ProviderNotSupported",
+                "The specified social provider is not supported.");
+
+        public static Error EmailNotProvided =>
+            Error.Validation(
+                "SocialAuth.EmailNotProvided",
+                "Could not retrieve email from the social provider. Please ensure email access is granted.");
+
+        public static Error TokenVerificationFailed =>
+            Error.Unexpected(
+                "SocialAuth.TokenVerificationFailed",
+                "An error occurred while verifying the social token.");
+    }
+
 }

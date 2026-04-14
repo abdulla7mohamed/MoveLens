@@ -1,11 +1,12 @@
-using MoveLens.Domain.Users.Abstraction;
+using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Features.Users.Commands.UpdatePreferences;
 using MoveLens.Domain.Common.Results;
+using MoveLens.Domain.Users.Abstraction;
+using MoveLens.Domain.Users.Enums;
+using MoveLens.Domain.Users.ValueObjects;
 using NSubstitute;
 using Xunit;
 using User = MoveLens.Domain.Users.Entities.User;
-using MoveLens.Domain.Users.ValueObjects;
-using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.Application.UnitTests.Users.Commands;
 
@@ -13,11 +14,15 @@ public class UpdateUserPreferencesCommandHandlerTests
 {
     private readonly IUserRepository _userRepositoryMock;
     private readonly UpdateUserPreferencesCommandHandler _handler;
+    private readonly IAppDbContext _context;
+
 
     public UpdateUserPreferencesCommandHandlerTests()
     {
         _userRepositoryMock = Substitute.For<IUserRepository>();
-        _handler = new UpdateUserPreferencesCommandHandler(_userRepositoryMock);
+        _context = Substitute.For<IAppDbContext>();
+
+        _handler = new UpdateUserPreferencesCommandHandler(_userRepositoryMock,_context);
     }
 
     [Fact]

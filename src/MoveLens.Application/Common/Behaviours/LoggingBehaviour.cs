@@ -2,6 +2,7 @@
 using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Common.Interfaces.Identity;
 
 namespace MoveLens.Application.Common.Behaviours;
 

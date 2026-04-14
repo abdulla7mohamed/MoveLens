@@ -1,8 +1,8 @@
 using MoveLens.Application.Common.Behaviours;
-using MoveLens.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
+using MoveLens.Application.Common.Interfaces.Identity;
 
 namespace MoveLens.Application.UnitTests.Behaviours;
 

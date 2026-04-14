@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MoveLens.Domain.Users;
@@ -15,6 +16,7 @@ public sealed class AppDbContextInitializer(
     AppDbContext context,
     UserManager<AppUser> userManager,
     RoleManager<IdentityRole> roleManager,
+    IConfiguration configuration,
     ILogger<AppDbContextInitializer> logger)
 {
     public async Task MigrateAsync(CancellationToken ct = default)
@@ -68,8 +70,8 @@ public sealed class AppDbContextInitializer(
 
     private async Task SeedAdminAsync(CancellationToken ct)
     {
-        const string adminEmail = "admin@movelens.com";
-        const string adminPassword = "Admin@12345";
+        var adminEmail = configuration["SeedAdmin:Email"] ?? "admin@movelens.com";
+        var adminPassword = configuration["SeedAdmin:Password"] ?? "Admin@12345";
 
         if (await userManager.FindByEmailAsync(adminEmail) is not null)
             return;

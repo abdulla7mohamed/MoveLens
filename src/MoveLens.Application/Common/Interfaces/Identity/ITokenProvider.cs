@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text;
 
-namespace MoveLens.Application.Common.Interfaces
+namespace MoveLens.Application.Common.Interfaces.Identity
 {
     public interface ITokenProvider
     {
