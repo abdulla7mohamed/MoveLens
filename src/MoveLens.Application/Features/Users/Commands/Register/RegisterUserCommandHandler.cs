@@ -14,6 +14,7 @@ namespace MoveLens.Application.Features.Users.Commands.Register;
 
 public sealed class RegisterUserCommandHandler(
     IIdentityService identityService,
+    IAppDbContext context,
     IOtpService otpService,
     IUserRepository userRepository,
     IMapper mapper,
@@ -48,7 +49,7 @@ public sealed class RegisterUserCommandHandler(
         }
 
         await otpService.SendEmailConfirmationAsync(command.Email, ct);
-
+         await context.SaveChangesAsync();
         return mapper.Map<RegisterUserResponse>(userResult.Value);
     }
 }

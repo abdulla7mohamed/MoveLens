@@ -6,16 +6,19 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Domain.Common;
 using MoveLens.Domain.Identity;
-using MoveLens.Infrastructure.Identity;
+using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
+using MoveLens.Infrastructure.Identity;
 namespace MoveLens.Infrastructure.Persistence;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IMediator mediator)
     : IdentityDbContext<AppUser>(options) , IAppDbContext
 {
     public DbSet<User> Users => Set<User>();
-
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Governorate> Governorates => Set<Governorate>();
+    public DbSet<Station> Stations => Set<Station>();
+    public DbSet<TransportRoute> TransportRoutes => Set<TransportRoute>();
 
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

@@ -15,6 +15,7 @@ namespace MoveLens.Application.Features.Identity.Commands.SocialLogin
         IIdentityService identityService,
         ITokenProvider tokenProvider,
         IUserRepository userRepository,
+        IAppDbContext context,
         ILogger<SocialLoginCommandHandler> logger)
         : IRequestHandler<SocialLoginCommand, Result<LoginResponse>>
     {
@@ -45,6 +46,7 @@ namespace MoveLens.Application.Features.Identity.Commands.SocialLogin
                 return ApplicationErrors.Token.GenerationFailed;
             }
 
+            await context.SaveChangesAsync();
             return new LoginResponse
             {
                 AccessToken = tokenResult.Value.AccessToken!,

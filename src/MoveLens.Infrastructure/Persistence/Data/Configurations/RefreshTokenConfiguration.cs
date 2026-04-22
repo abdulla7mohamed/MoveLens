@@ -40,3 +40,4 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Ignore(r => r.DomainEvents);
     }
 }
+

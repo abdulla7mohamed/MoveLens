@@ -2,7 +2,7 @@
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Domain.Users.Entities;
 
-namespace MoveLens.Infrastructure.Persistence.Repositories;
+namespace  MoveLens.Infrastructure.Persistence.Repositories.Users;
 
 public sealed class UserRepository(AppDbContext context) : IUserRepository
 {

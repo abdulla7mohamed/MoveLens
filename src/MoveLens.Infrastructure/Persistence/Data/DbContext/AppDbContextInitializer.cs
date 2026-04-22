@@ -1,12 +1,9 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MoveLens.Domain.Users;
 using MoveLens.Domain.Users.Entities;
-using MoveLens.Domain.Users.Enums;
 using MoveLens.Domain.Users.ValueObjects;
 using MoveLens.Infrastructure.Identity;
 
@@ -16,19 +13,22 @@ public sealed class AppDbContextInitializer(
     AppDbContext context,
     UserManager<AppUser> userManager,
     RoleManager<IdentityRole> roleManager,
-    IConfiguration configuration,
     ILogger<AppDbContextInitializer> logger)
 {
+
+    private const string AdminEmail = "abdallahhashem326@gmail.com";
+    private const string AdminPassword = "abdullah2121@";
+
     public async Task MigrateAsync(CancellationToken ct = default)
     {
         try
         {
             await context.Database.MigrateAsync(ct);
-            logger.LogInformation("Database migration completed successfully.");
+            logger.LogInformation("Database migration completed.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred while migrating the database.");
+            logger.LogError(ex, "Database migration failed.");
             throw;
         }
     }
@@ -38,16 +38,17 @@ public sealed class AppDbContextInitializer(
         try
         {
             await SeedRolesAsync();
-            await SeedUsersAsync(ct);
-            logger.LogInformation("Database seeding completed successfully.");
+            await SeedAdminAsync(ct);
+            logger.LogInformation("Database seeding completed.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred while seeding the database.");
+            logger.LogError(ex, "Database seeding failed.");
             throw;
         }
     }
 
+   
     private async Task SeedRolesAsync()
     {
         string[] roles = ["Admin", "User"];
@@ -62,31 +63,25 @@ public sealed class AppDbContextInitializer(
         }
     }
 
-    private async Task SeedUsersAsync(CancellationToken ct)
-    {
-        await SeedAdminAsync(ct);
-        await SeedSampleUsersAsync(ct);
-    }
 
     private async Task SeedAdminAsync(CancellationToken ct)
     {
-        var adminEmail = configuration["SeedAdmin:Email"] ?? "admin@movelens.com";
-        var adminPassword = configuration["SeedAdmin:Password"] ?? "Admin@12345";
-
-        if (await userManager.FindByEmailAsync(adminEmail) is not null)
+        
+        if (await userManager.FindByEmailAsync(AdminEmail) is not null)
             return;
 
+        
         var appUser = new AppUser
         {
-            UserName = adminEmail,
-            Email = adminEmail,
+            UserName = AdminEmail,
+            Email = AdminEmail,
             EmailConfirmed = true,
         };
 
-        var identityResult = await userManager.CreateAsync(appUser, adminPassword);
+        var identityResult = await userManager.CreateAsync(appUser, AdminPassword);
         if (!identityResult.Succeeded)
         {
-            logger.LogError("Failed to create admin user: {Errors}",
+            logger.LogError("Failed to create admin: {Errors}",
                 string.Join(", ", identityResult.Errors.Select(e => e.Description)));
             return;
         }
@@ -94,13 +89,8 @@ public sealed class AppDbContextInitializer(
         await userManager.AddToRoleAsync(appUser, "Admin");
         await userManager.AddToRoleAsync(appUser, "User");
 
-        var preferences = UserPreferences.Create(
-            moods: [OutingMood.Family, OutingMood.Cultural],
-            language: PreferredLanguage.Arabic,
-            maxBudget: 500m,
-            governorates: ["Cairo", "Giza"]);
-
-        var userResult = User.Create("MoveLens Admin", appUser.Id, preferences);
+        // 2️⃣ إنشاء Domain User
+        var userResult = User.Create("MoveLens Admin", appUser.Id, UserPreferences.Default);
         if (!userResult.IsSuccess)
         {
             logger.LogError("Failed to create admin domain user.");
@@ -110,55 +100,7 @@ public sealed class AppDbContextInitializer(
         await context.Users.AddAsync(userResult.Value, ct);
         await context.SaveChangesAsync(ct);
 
-        logger.LogInformation("Admin user seeded.");
-    }
-
-    private async Task SeedSampleUsersAsync(CancellationToken ct)
-    {
-        var sampleUsers = new[]
-        {
-            new { FullName = "Ahmed Hassan", Email = "ahmed@movelens.com", Governorate = "Cairo",       Budget = 300m },
-            new { FullName = "Sara Mohamed", Email = "sara@movelens.com",  Governorate = "Alexandria",  Budget = 200m },
-            new { FullName = "Omar Khaled",  Email = "omar@movelens.com",  Governorate = "Giza",        Budget = 150m },
-        };
-
-        foreach (var sample in sampleUsers)
-        {
-            if (await userManager.FindByEmailAsync(sample.Email) is not null)
-                continue;
-
-            var appUser = new AppUser
-            {
-                UserName = sample.Email,
-                Email = sample.Email,
-                EmailConfirmed = true,
-            };
-
-            var identityResult = await userManager.CreateAsync(appUser, "User@12345");
-            if (!identityResult.Succeeded)
-            {
-                logger.LogError("Failed to create user {Email}: {Errors}",
-                    sample.Email,
-                    string.Join(", ", identityResult.Errors.Select(e => e.Description)));
-                continue;
-            }
-
-            await userManager.AddToRoleAsync(appUser, "User");
-
-            var preferences = UserPreferences.Create(
-                moods: [OutingMood.Family],
-                language: PreferredLanguage.Arabic,
-                maxBudget: sample.Budget,
-                governorates: [sample.Governorate]);
-
-            var userResult = User.Create(sample.FullName, appUser.Id, preferences);
-            if (!userResult.IsSuccess) continue;
-
-            await context.Users.AddAsync(userResult.Value, ct);
-            logger.LogInformation("Sample user '{FullName}' seeded.", sample.FullName);
-        }
-
-        await context.SaveChangesAsync(ct);
+        logger.LogInformation("Admin seeded: {Email}", AdminEmail);
     }
 }
 

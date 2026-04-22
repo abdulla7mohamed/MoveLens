@@ -23,6 +23,7 @@ public class UserTests
         Assert.Equal(fullName, result.Value.FullName);
         Assert.Equal(identityId, result.Value.IdentityId);
         Assert.True(result.Value.IsActive);
+ 
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MoveLens.Domain.Identity;
+using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,9 @@ namespace MoveLens.Application.Common.Interfaces
     {
         DbSet<User> Users { get; }
         DbSet<RefreshToken> RefreshTokens { get; }
-
+        public DbSet<Governorate> Governorates { get; }
+        public DbSet<Station> Stations { get; }
+        public DbSet<TransportRoute> TransportRoutes { get; }
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

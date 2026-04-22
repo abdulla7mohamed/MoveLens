@@ -7,13 +7,17 @@ using Microsoft.IdentityModel.Tokens;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Common.Interfaces.Notifications;
+using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Application.Common.Settings;
+using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
+using MoveLens.Infrastructure.ExternalServices;
 using MoveLens.Infrastructure.Identity;
 using MoveLens.Infrastructure.Notifications;
 using MoveLens.Infrastructure.Persistence;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
-using MoveLens.Infrastructure.Persistence.Repositories;
+using MoveLens.Infrastructure.Persistence.Repositories.Transport;
+using MoveLens.Infrastructure.Persistence.Repositories.Users;
 using MoveLens.Infrastructure.Services;
 using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
@@ -32,6 +36,7 @@ public static class DependencyInjection
 
         services
             .AddSettings(configuration)
+            .AddMemoryCache()
             .AddDatabase(configuration)
             .AddIdentityServices()
             .AddJwtAuthentication(configuration)
@@ -136,9 +141,21 @@ public static class DependencyInjection
         return services;
     }
 
+
+        public static IServiceCollection AddTransport(this IServiceCollection services)
+        {
+            services.AddHttpClient<IMapService, GoogleMapsService>(client =>
+                client.Timeout = TimeSpan.FromSeconds(10));
+
+            return services;
+        }
+
     private static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IGovernorateRepository, GovernorateRepository>();
+        services.AddScoped<IStationRepository,StationRepository>();
+        services.AddScoped<ITransportRouteRepository,TransportRouteRepository>();
         return services;
     }
 
