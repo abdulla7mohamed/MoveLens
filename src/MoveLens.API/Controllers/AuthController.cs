@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
-using MoveLens.API.Requests;
+using MoveLens.API.Requests.Auth;
 using MoveLens.Application.Features.Identity;
 using MoveLens.Application.Features.Identity.Commands.ForgotPassword;
 using MoveLens.Application.Features.Identity.Commands.ResendOtp;

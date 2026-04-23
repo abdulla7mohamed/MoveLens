@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
-using MoveLens.API.Requests;
+using MoveLens.API.Requests.Users;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Features.Users.Commands.Deactivate;
