@@ -4,14 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
 using MoveLens.API.Requests.Transport;
-using MoveLens.Application.Features.Transport.Commands.Governorate;
-using MoveLens.Application.Features.Transport.Commands.Route.CreateTransportRoute;
-using MoveLens.Application.Features.Transport.Commands.Route.UpdateRouteFare;
-using MoveLens.Application.Features.Transport.Commands.Station;
 using MoveLens.Application.Features.Transport.Dtos;
 using MoveLens.Application.Features.Transport.Queries.GetGovernorates;
+using MoveLens.Application.Features.Transport.Queries.GetStations;
 using MoveLens.Application.Features.Transport.Queries.PlanTrip;
-using MoveLens.Domain.Transport.Enums;
 
 namespace MoveLens.Api.Controllers;
 

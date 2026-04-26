@@ -1,5 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using MoveLens.Application.Common.Interfaces.Services;
+using MoveLens.Application.Features.Transport.Services;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Transport.Entities;
@@ -10,6 +12,7 @@ namespace MoveLens.Application.Features.Transport.Commands.Route.CreateTransport
     public sealed class CreateTransportRouteCommandHandler(
         IStationRepository stationRepo,
         ITransportRouteRepository routeRepo,
+        ITransportCacheService cacheService,
         ILogger<CreateTransportRouteCommandHandler> logger)
         : IRequestHandler<CreateTransportRouteCommand, Result<Guid>>
     {
@@ -31,6 +34,7 @@ namespace MoveLens.Application.Features.Transport.Commands.Route.CreateTransport
             if (result.IsError) return result.Errors;
 
             await routeRepo.AddAsync(result.Value, ct);
+            cacheService.InvalidateAll();
             logger.LogInformation("Route created: {Name}", command.Name);
             return result.Value.Id;
         }

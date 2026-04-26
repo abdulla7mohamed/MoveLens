@@ -3,6 +3,7 @@ using MoveLens.Application.Features.Transport.Dtos;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Transport.Errors;
+namespace MoveLens.Application.Features.Transport.Queries.GetStations;
 
 public sealed class GetStationsQueryHandler(
     IGovernorateRepository governorateRepo,

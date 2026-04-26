@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+namespace MoveLens.Application.Features.Transport.Queries.GetStations;
 
 public sealed class GetStationsQueryValidator : AbstractValidator<GetStationsQuery>
 {

@@ -1,62 +1,66 @@
 ﻿using MediatR;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Application.Features.Transport.Dtos;
+using MoveLens.Application.Features.Transport.Services;
 using MoveLens.Domain.Common.Results;
-using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Transport.Enums;
 using MoveLens.Domain.Transport.Errors;
+using System.Diagnostics;
 
 namespace MoveLens.Application.Features.Transport.Queries.PlanTrip;
 
 public sealed class PlanTripQueryHandler(
-    IStationRepository stationRepository,
-    ITransportRouteRepository routeRepository,
+    ITransportCacheService cacheService,
+    IRouteWeightCalculator weightCalculator,
     IMapService mapService,
-    IMemoryCache cache)
+    ILogger<PlanTripQueryHandler> logger)
     : IRequestHandler<PlanTripQuery, Result<TripPlanDto>>
 {
-
-    private const int TransferPenalty = 5;   
-    private const string StationsCacheKey = "transport:stations";
-    private const string RoutesCacheKey = "transport:routes";
-    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
-
- 
-
     public async Task<Result<TripPlanDto>> Handle(
         PlanTripQuery query, CancellationToken ct)
     {
-       
-        var stations = await LoadStationsAsync(ct);
-        var routes = await LoadRoutesAsync(ct);
+        // 1️⃣ Load stations + routes (from cache)
+        var stations = await cacheService.GetStationsAsync(ct);
+        var routes = await cacheService.GetRoutesAsync(ct);
 
-       
+        // 2️⃣ Validate both stations exist
         if (!stations.TryGetValue(query.FromStationId, out var fromStation))
             return TransportErrors.Station.NotFound(query.FromStationId);
 
         if (!stations.TryGetValue(query.ToStationId, out var toStation))
             return TransportErrors.Station.NotFound(query.ToStationId);
 
-      
+        // 3️⃣ Build graph — timed for observability
+        var sw = Stopwatch.StartNew();
         var graph = BuildGraph(routes, query.Preference);
+        sw.Stop();
+        logger.LogInformation(
+            "Graph built — {Nodes} nodes | {Routes} routes | {Ms}ms",
+            graph.Count, routes.Count, sw.ElapsedMilliseconds);
 
-        // 4️⃣ Run Dijkstra
-        var (prev, prevEdge) = RunDijkstra(graph, query.FromStationId);
+        // 4️⃣ Dijkstra — timed
+        sw.Restart();
+        var (prev, prevEdge) = RunDijkstra(
+            graph, query.FromStationId, query.ToStationId);
+        sw.Stop();
+        logger.LogInformation(
+            "Dijkstra done — Preference: {Pref} | {Ms}ms",
+            query.Preference, sw.ElapsedMilliseconds);
 
-     
+        // 5️⃣ Check path found
         if (!prev.ContainsKey(query.ToStationId))
             return TransportErrors.Route.NoRoutesFound;
 
-       
+        // 6️⃣ Reconstruct path from destination → source → reverse
         var path = ReconstructPath(query.ToStationId, prev, prevEdge);
 
-    
+        // 7️⃣ Build response steps
         var (steps, totalFare, staticDuration) = BuildSteps(path, stations);
 
-       
+        // 8️⃣ Try Google Maps for live duration + polyline
         var mapInfo = await TryGetMapInfoAsync(fromStation, toStation, ct);
         int totalMinutes = mapInfo?.DurationSeconds / 60 ?? staticDuration;
         string polyline = mapInfo?.Polyline ?? string.Empty;
@@ -74,114 +78,93 @@ public sealed class PlanTripQueryHandler(
             Polyline: polyline);
     }
 
-
-    private async Task<Dictionary<Guid, Station>> LoadStationsAsync(CancellationToken ct)
-    {
-        if (cache.TryGetValue(StationsCacheKey, out Dictionary<Guid, Station>? cached) && cached is not null)
-            return cached;
-
-        var stations = (await stationRepository.GetAllActiveAsync(ct))
-            .ToDictionary(s => s.Id);
-
-        cache.Set(StationsCacheKey, stations, CacheDuration);
-        return stations;
-    }
-
-    private async Task<IReadOnlyList<TransportRoute>> LoadRoutesAsync(CancellationToken ct)
-    {
-        if (cache.TryGetValue(RoutesCacheKey, out IReadOnlyList<TransportRoute>? cached) && cached is not null)
-            return cached;
-
-        var routes = await routeRepository.GetAllActiveAsync(ct);
-        cache.Set(RoutesCacheKey, routes, CacheDuration);
-        return routes;
-    }
-
     // ── Graph Builder ─────────────────────────────────────────────────────────
 
-
-    private static Dictionary<Guid, List<Edge>> BuildGraph(
+    private Dictionary<Guid, List<Edge>> BuildGraph(
         IReadOnlyList<TransportRoute> routes,
         RoutePreference preference)
     {
+        // Pre-size to avoid reallocations — most stations have ~4 outgoing edges
         var graph = new Dictionary<Guid, List<Edge>>(routes.Count * 2);
+        var prevTypeFrom = new Dictionary<Guid, TransportType>(routes.Count);
 
         foreach (var route in routes)
         {
-           
-            if (!graph.ContainsKey(route.FromStationId))
-                graph[route.FromStationId] = [];
-            if (!graph.ContainsKey(route.ToStationId))
-                graph[route.ToStationId] = [];
-
-            // ── Weight Strategy ───────────────────────────────────────────────
-            double weight = preference switch
+            // GetOrAdd pattern — single lookup instead of ContainsKey + indexer
+            if (!graph.TryGetValue(route.FromStationId, out var edges))
             {
-                
-                RoutePreference.Fastest =>
-                    route.DurationMinutes + route.WaitingTimeMinutes,
+                edges = new List<Edge>(4);
+                graph[route.FromStationId] = edges;
+            }
 
-                
-                RoutePreference.Cheapest =>
-                    (double)route.OfficialFareEgp,
+            if (!graph.ContainsKey(route.ToStationId))
+                graph[route.ToStationId] = new List<Edge>(4);
 
-              
-                RoutePreference.FewestTransfers => 1,
+            // Pass previous transport type for accurate transfer detection
+            prevTypeFrom.TryGetValue(route.FromStationId, out var prevType);
+            var weight = weightCalculator.Calculate(route, preference, prevType);
 
-                
-                RoutePreference.Balanced =>
-                    route.DurationMinutes + route.WaitingTimeMinutes + TransferPenalty,
-
-                _ => route.DurationMinutes
-            };
-
-            graph[route.FromStationId].Add(new Edge(route.ToStationId, weight, route));
+            edges.Add(new Edge(route.ToStationId, weight, route));
+            prevTypeFrom[route.FromStationId] = route.TransportType;
         }
 
         return graph;
     }
 
-    // ── Dijkstra Algorithm ────────────────────────────────────────────────────
+    // ── Dijkstra ──────────────────────────────────────────────────────────────
 
     private static (Dictionary<Guid, Guid> Prev, Dictionary<Guid, TransportRoute> PrevEdge)
-        RunDijkstra(Dictionary<Guid, List<Edge>> graph, Guid startId)
+        RunDijkstra(
+            Dictionary<Guid, List<Edge>> graph,
+            Guid startId,
+            Guid destinationId)
     {
         var dist = new Dictionary<Guid, double>(graph.Count);
         var prev = new Dictionary<Guid, Guid>(graph.Count);
         var prevEdge = new Dictionary<Guid, TransportRoute>(graph.Count);
 
+        // ✅ visited HashSet — prevents re-processing already-settled nodes
+        var visited = new HashSet<Guid>(graph.Count);
+
         var pq = new PriorityQueue<Guid, double>();
 
-        
         foreach (var node in graph.Keys)
             dist[node] = double.MaxValue;
 
-       
         dist[startId] = 0;
         pq.Enqueue(startId, 0);
 
         while (pq.Count > 0)
         {
-            
             var current = pq.Dequeue();
-            var currentCost = dist.GetValueOrDefault(current, double.MaxValue);
 
-           
+            // ✅ Early exit — destination is settled, no need to explore further
+            if (current == destinationId)
+                break;
+
+            // ✅ Skip stale entries — node already processed with a better path
+            if (!visited.Add(current))
+                continue;
+
             if (!graph.TryGetValue(current, out var neighbors))
                 continue;
 
+            var currentCost = dist.GetValueOrDefault(current, double.MaxValue);
+
             foreach (var edge in neighbors)
             {
-             
-                var neighborDist = dist.GetValueOrDefault(edge.To, double.MaxValue);
+                // Skip already-settled neighbors
+                if (visited.Contains(edge.To))
+                    continue;
+
                 var newCost = currentCost + edge.Weight;
 
-                if (newCost < neighborDist)
+                // ✅ Only enqueue when we found a strictly better path
+                if (newCost < dist.GetValueOrDefault(edge.To, double.MaxValue))
                 {
                     dist[edge.To] = newCost;
                     prev[edge.To] = current;
                     prevEdge[edge.To] = edge.Route;
-
                     pq.Enqueue(edge.To, newCost);
                 }
             }
@@ -255,13 +238,21 @@ public sealed class PlanTripQueryHandler(
                 to.Latitude, to.Longitude,
                 ct);
         }
-        catch
+        catch (OperationCanceledException)
         {
+            logger.LogWarning(
+                "Google Maps request cancelled for {From}→{To}.",
+                from.Name, to.Name);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex,
+                "Google Maps failed for {From}→{To}. Falling back to static duration.",
+                from.Name, to.Name);
             return null;
         }
     }
-
-    // ── Edge Record ───────────────────────────────────────────────────────────
 
     private sealed record Edge(Guid To, double Weight, TransportRoute Route);
 }

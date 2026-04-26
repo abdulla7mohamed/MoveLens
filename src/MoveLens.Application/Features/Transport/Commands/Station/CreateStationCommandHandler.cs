@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Transport.Errors;
@@ -10,6 +11,7 @@ namespace MoveLens.Application.Features.Transport.Commands.Station
     public sealed class CreateStationCommandHandler(
         IGovernorateRepository governorateRepo,
         IStationRepository stationRepo,
+        ITransportCacheService cacheService,
         ILogger<CreateStationCommandHandler> logger)
         : IRequestHandler<CreateStationCommand, Result<Guid>>
     {
@@ -29,8 +31,12 @@ namespace MoveLens.Application.Features.Transport.Commands.Station
             if (result.IsError) return result.Errors;
 
             await stationRepo.AddAsync(result.Value, ct);
+
+             cacheService.InvalidateAll();
+
             logger.LogInformation("Station created: {Name}", command.Name);
             return result.Value.Id;
+
         }
     }
 
