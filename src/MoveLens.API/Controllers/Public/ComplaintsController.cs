@@ -11,7 +11,7 @@ using MoveLens.Application.Features.Complaints.Queries.GetAllComplaints;
 using MoveLens.Application.Features.Complaints.Queries.GetUserComplaints;
 using MoveLens.Domain.Complaints.Enums;
 
-namespace MoveLens.Api.Controllers;
+namespace MoveLens.API.Controllers.Public;
 
 
 

@@ -16,7 +16,7 @@ using MoveLens.Application.Features.Users.Commands.Register;
 using MoveLens.Application.Features.Users.Dtos;
 using MoveLens.Application.Features.Users.Queries.Login;
 
-namespace MoveLens.Api.Controllers;
+namespace MoveLens.API.Controllers.Public;
 
 [ApiController]
 [Route("api/auth")]

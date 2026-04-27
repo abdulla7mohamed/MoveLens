@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Domain.Common;
 using MoveLens.Domain.Complaints.Entities;
+using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Identity;
 using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
@@ -21,8 +22,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IMediat
     public DbSet<Station> Stations => Set<Station>();
     public DbSet<TransportRoute> TransportRoutes => Set<TransportRoute>();
     public DbSet<Complaint> Complaints => Set<Complaint>();
-
-
+    public DbSet<Place> Places => Set<Place>();
+    public DbSet<PlaceRating> PlaceRatings => Set<PlaceRating>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

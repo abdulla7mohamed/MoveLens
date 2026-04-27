@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MoveLens.Domain.Complaints.Entities;
+using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Identity;
 using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
@@ -17,6 +18,8 @@ namespace MoveLens.Application.Common.Interfaces
         public DbSet<Station> Stations { get; }
         public DbSet<TransportRoute> TransportRoutes { get; }
         public DbSet<Complaint> Complaints { get; }
+        public DbSet<Place> Places { get; }
+        public DbSet<PlaceRating> PlaceRatings { get; }
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

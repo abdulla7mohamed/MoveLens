@@ -10,7 +10,7 @@ using MoveLens.Application.Common.Interfaces.Notifications;
 using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Application.Common.Settings;
 using MoveLens.Domain.Complaints.Abstractions;
-using MoveLens.Domain.Complaints.Entities;
+using MoveLens.Domain.Entertainment.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Infrastructure.ExternalServices;
@@ -19,6 +19,7 @@ using MoveLens.Infrastructure.Notifications;
 using MoveLens.Infrastructure.Persistence;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using MoveLens.Infrastructure.Persistence.Repositories.Complaints;
+using MoveLens.Infrastructure.Persistence.Repositories.Entertainment;
 using MoveLens.Infrastructure.Persistence.Repositories.Transport;
 using MoveLens.Infrastructure.Persistence.Repositories.Users;
 using MoveLens.Infrastructure.Services;
@@ -160,6 +161,7 @@ public static class DependencyInjection
         services.AddScoped<IStationRepository,StationRepository>();
         services.AddScoped<ITransportRouteRepository,TransportRouteRepository>();
         services.AddScoped<IComplaintRepository,ComplaintRepository>();
+        services.AddScoped<IPlaceRepository, PlaceRepository>();
 
         return services;
     }

@@ -13,7 +13,7 @@ using MoveLens.Application.Features.Users.Dtos;
 using MoveLens.Application.Features.Users.Queries.GetProfile;
 using MoveLens.Domain.Users.Enums;
 
-namespace MoveLens.Api.Controllers;
+namespace MoveLens.API.Controllers.Public;
 
 [Authorize]
 [ApiController]

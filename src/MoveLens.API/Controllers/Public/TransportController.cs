@@ -9,7 +9,7 @@ using MoveLens.Application.Features.Transport.Queries.GetGovernorates;
 using MoveLens.Application.Features.Transport.Queries.GetStations;
 using MoveLens.Application.Features.Transport.Queries.PlanTrip;
 
-namespace MoveLens.Api.Controllers;
+namespace MoveLens.API.Controllers.Public;
 
 [ApiController]
 [Route("api/transport")]
