@@ -9,6 +9,7 @@ using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Common.Interfaces.Notifications;
 using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Application.Common.Settings;
+using MoveLens.Application.Features.Transport.Services;
 using MoveLens.Domain.Complaints.Abstractions;
 using MoveLens.Domain.Entertainment.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
@@ -46,7 +47,8 @@ public static class DependencyInjection
             .AddJwtAuthentication(configuration)
             .AddRepositories()
             .AddEmailService()
-            .AddSocialAuth();
+            .AddSocialAuth()
+            .AddTransport();
 
         return services;
     }
@@ -162,6 +164,7 @@ public static class DependencyInjection
         services.AddScoped<ITransportRouteRepository,TransportRouteRepository>();
         services.AddScoped<IComplaintRepository,ComplaintRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
+        services.AddScoped<IRouteWeightCalculator, RouteWeightCalculator>();    
 
         return services;
     }
