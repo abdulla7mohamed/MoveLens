@@ -1,4 +1,5 @@
 ﻿using MoveLens.Domain.Entertainment.Enums;
+using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.API.Requests.Entertainment
 {

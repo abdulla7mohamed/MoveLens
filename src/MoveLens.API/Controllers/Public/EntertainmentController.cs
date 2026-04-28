@@ -4,13 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
 using MoveLens.API.Requests.Entertainment;
-using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
 using MoveLens.Application.Features.Entertainment.Commands.RatePlace;
 using MoveLens.Application.Features.Entertainment.Dtos;
 using MoveLens.Application.Features.Entertainment.Queries.GetPlaceById;
 using MoveLens.Application.Features.Entertainment.Queries.GetPlaces;
 using MoveLens.Application.Features.Entertainment.Queries.GetPlacesByMood;
 using MoveLens.Domain.Entertainment.Enums;
+using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.API.Controllers.Public;
 

@@ -2,8 +2,7 @@
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Entertainment.Errors;
-using MoveLens.Domain.Users.Enums;
-using OutingMood = MoveLens.Domain.Entertainment.Enums.OutingMood;
+using MoveLens.Domain.Users.Enums;   // ✅ Single source of truth
 
 namespace MoveLens.Domain.Entertainment.Entities;
 
@@ -19,8 +18,6 @@ public sealed class Place : AuditableEntity
     public double AverageRating { get; private set; }
     public int RatingCount { get; private set; }
     public bool IsActive { get; private set; }
-
-    // ✅ JSON columns — no extra tables, no joins
     public List<OutingMood> Moods { get; private set; } = [];
     public List<string> PhotoUrls { get; private set; } = [];
 
@@ -55,7 +52,8 @@ public sealed class Place : AuditableEntity
         string? name,
         string? description,
         PlaceCategory category,
-        double latitude, double longitude,
+        double latitude,
+        double longitude,
         string? address,
         List<OutingMood> moods,
         List<string> photoUrls)

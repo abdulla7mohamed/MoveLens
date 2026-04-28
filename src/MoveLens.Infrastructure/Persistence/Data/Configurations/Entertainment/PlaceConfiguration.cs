@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Entertainment.Enums;
+using MoveLens.Domain.Users.Enums;
 using System.Text.Json;
 
 namespace MoveLens.Infrastructure.Persistence.Data.Configurations.Entertainment

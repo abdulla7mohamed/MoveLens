@@ -1,13 +1,7 @@
-﻿using FluentValidation;
-using MediatR;
-using Microsoft.Extensions.Logging;
-using MoveLens.Application.Common.Interfaces;
-using MoveLens.Application.Common.Interfaces.Identity;
+﻿using MediatR;
 using MoveLens.Domain.Common.Results;
-using MoveLens.Domain.Entertainment.Abstractions;
-using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Entertainment.Enums;
-using MoveLens.Domain.Entertainment.Errors;
+using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
 
