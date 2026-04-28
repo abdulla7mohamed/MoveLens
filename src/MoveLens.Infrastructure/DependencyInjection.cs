@@ -12,6 +12,7 @@ using MoveLens.Application.Common.Settings;
 using MoveLens.Application.Features.Transport.Services;
 using MoveLens.Domain.Complaints.Abstractions;
 using MoveLens.Domain.Entertainment.Abstractions;
+using MoveLens.Domain.Restaurants.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Infrastructure.ExternalServices;
@@ -23,6 +24,7 @@ using MoveLens.Infrastructure.Persistence.Repositories.Complaints;
 using MoveLens.Infrastructure.Persistence.Repositories.Entertainment;
 using MoveLens.Infrastructure.Persistence.Repositories.Transport;
 using MoveLens.Infrastructure.Persistence.Repositories.Users;
+using MoveLens.Infrastructure.Persistence.Restaurants;
 using MoveLens.Infrastructure.Services;
 using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
@@ -150,10 +152,13 @@ public static class DependencyInjection
 
         public static IServiceCollection AddTransport(this IServiceCollection services)
         {
-            services.AddHttpClient<IMapService, GoogleMapsService>(client =>
+
+        services.AddScoped<IRouteWeightCalculator, RouteWeightCalculator>();
+
+          services.AddHttpClient<IMapService, GoogleMapsService>(client =>
                 client.Timeout = TimeSpan.FromSeconds(10));
 
-            return services;
+        return services;
         }
 
     private static IServiceCollection AddRepositories(this IServiceCollection services)
@@ -164,7 +169,7 @@ public static class DependencyInjection
         services.AddScoped<ITransportRouteRepository,TransportRouteRepository>();
         services.AddScoped<IComplaintRepository,ComplaintRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
-        services.AddScoped<IRouteWeightCalculator, RouteWeightCalculator>();    
+        services.AddScoped<IRestaurantRepository, RestaurantRepository>();    
 
         return services;
     }
