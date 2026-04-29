@@ -2,12 +2,10 @@
 using MoveLens.Domain.Complaints.Entities;
 using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Identity;
+using MoveLens.Domain.Notifications.Entities;
 using MoveLens.Domain.Restaurants.Entities;
 using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MoveLens.Application.Common.Interfaces
 {
@@ -23,6 +21,7 @@ namespace MoveLens.Application.Common.Interfaces
         public DbSet<PlaceRating> PlaceRatings { get; }
         public DbSet<Restaurant> Restaurants { get; }    
         public DbSet<RestaurantRating> RestaurantRatings { get; }
+        public DbSet<Notification> Notifications { get; }
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

@@ -12,6 +12,7 @@ using MoveLens.Application.Common.Settings;
 using MoveLens.Application.Features.Transport.Services;
 using MoveLens.Domain.Complaints.Abstractions;
 using MoveLens.Domain.Entertainment.Abstractions;
+using MoveLens.Domain.Notifications.Abstractions;
 using MoveLens.Domain.Restaurants.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
@@ -22,6 +23,7 @@ using MoveLens.Infrastructure.Persistence;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using MoveLens.Infrastructure.Persistence.Repositories.Complaints;
 using MoveLens.Infrastructure.Persistence.Repositories.Entertainment;
+using MoveLens.Infrastructure.Persistence.Repositories.Notifications;
 using MoveLens.Infrastructure.Persistence.Repositories.Transport;
 using MoveLens.Infrastructure.Persistence.Repositories.Users;
 using MoveLens.Infrastructure.Persistence.Restaurants;
@@ -50,7 +52,8 @@ public static class DependencyInjection
             .AddRepositories()
             .AddEmailService()
             .AddSocialAuth()
-            .AddTransport();
+            .AddTransport()
+            .AddNotifications();
 
         return services;
     }
@@ -180,7 +183,21 @@ public static class DependencyInjection
         services.AddScoped<IEmailTempService, EmailTemplateService>();
         return services;
     }
+    public static IServiceCollection AddNotifications(this IServiceCollection services)
+    {
+        services.AddScoped<INotificationRepository, NotificationRepository>();
 
+        // Firebase FCM — requires Authorization header with Server Key
+        services.AddHttpClient<IPushNotificationService,FirebasePushNotificationService>(client =>
+            {
+                client.DefaultRequestHeaders.Add(
+                    "Authorization",
+                    $"key={Environment.GetEnvironmentVariable("Firebase__ServerKey")}");
+                client.Timeout = TimeSpan.FromSeconds(10);
+            });
+
+        return services;
+    }
     private static IServiceCollection AddSocialAuth(this IServiceCollection services)
     {
         services.AddHttpClient("Facebook", client =>

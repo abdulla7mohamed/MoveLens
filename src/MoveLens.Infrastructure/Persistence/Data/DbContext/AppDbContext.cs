@@ -8,6 +8,7 @@ using MoveLens.Domain.Common;
 using MoveLens.Domain.Complaints.Entities;
 using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Identity;
+using MoveLens.Domain.Notifications.Entities;
 using MoveLens.Domain.Restaurants.Entities;
 using MoveLens.Domain.Transport.Entities;
 using MoveLens.Domain.Users.Entities;
@@ -27,6 +28,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IMediat
     public DbSet<PlaceRating> PlaceRatings => Set<PlaceRating>();
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<RestaurantRating> RestaurantRatings => Set<RestaurantRating>();
+    public DbSet<Notification> Notifications => Set<Notification>(); 
 
 
 
