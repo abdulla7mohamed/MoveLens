@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MoveLens.Domain.Users.Entities;
@@ -10,26 +11,41 @@ using MoveLens.Infrastructure.Identity;
 
 namespace MoveLens.Infrastructure.Persistence.Data.Initializer;
 
-public sealed class AppDbContextInitializer(
-    AppDbContext context,
-    UserManager<AppUser> userManager,
-    RoleManager<IdentityRole> roleManager,
-    ILogger<AppDbContextInitializer> logger)
+public sealed class AppDbContextInitializer
 {
+    private readonly AppDbContext _context;
+    private readonly UserManager<AppUser> _userManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly ILogger<AppDbContextInitializer> _logger;
+    private readonly IConfiguration _configuration;   // ✅ جديد
+
+    public AppDbContextInitializer(
+        AppDbContext context,
+        UserManager<AppUser> userManager,
+        RoleManager<IdentityRole> roleManager,
+        ILogger<AppDbContextInitializer> logger,
+        IConfiguration configuration)
+    {
+        _context = context;
+        _userManager = userManager;
+        _roleManager = roleManager;
+        _logger = logger;
+        _configuration = configuration;   // ✅ حقن IConfiguration
+    }
 
     private const string AdminEmail = "abdallahhashem326@gmail.com";
-    private const string AdminPassword = "abdullah2121@";
+    private const string AdminPassword = "Abdullah2121@";
 
     public async Task MigrateAsync(CancellationToken ct = default)
     {
         try
         {
-            await context.Database.MigrateAsync(ct);
-            logger.LogInformation("Database migration completed.");
+            await _context.Database.MigrateAsync(ct);
+            _logger.LogInformation("Database migration completed.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Database migration failed.");
+            _logger.LogError(ex, "Database migration failed.");
             throw;
         }
     }
@@ -40,11 +56,11 @@ public sealed class AppDbContextInitializer(
         {
             await SeedRolesAsync();
             await SeedAdminAsync(ct);
-            logger.LogInformation("Database seeding completed.");
+            _logger.LogInformation("Database seeding completed.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Database seeding failed.");
+            _logger.LogError(ex, "Database seeding failed.");
             throw;
         }
     }
@@ -56,10 +72,10 @@ public sealed class AppDbContextInitializer(
 
         foreach (var role in roles)
         {
-            if (!await roleManager.RoleExistsAsync(role))
+            if (!await _roleManager.RoleExistsAsync(role))
             {
-                await roleManager.CreateAsync(new IdentityRole(role));
-                logger.LogInformation("Role '{Role}' created.", role);
+                await _roleManager.CreateAsync(new IdentityRole(role));
+                _logger.LogInformation("Role '{Role}' created.", role);
             }
         }
     }
@@ -67,51 +83,58 @@ public sealed class AppDbContextInitializer(
 
     private async Task SeedAdminAsync(CancellationToken ct)
     {
-        // 1. هل الأدمن موجود بالفعل؟
-        var existingUser = await userManager.FindByEmailAsync(AdminEmail);
-        if (existingUser is not null)
+        // قراءة الإيميل والباسورد من الإعدادات
+        var adminEmail = _configuration["AdminCredentials:Email"];
+        var adminPassword = _configuration["AdminCredentials:Password"];
+
+        // تأكيد إن القيم موجودة (اختياري)
+        if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
         {
-            // لو موجود بس مش متأكد، نأكد الإيميل
-            if (!existingUser.EmailConfirmed)
-            {
-                existingUser.EmailConfirmed = true;
-                await userManager.UpdateAsync(existingUser);
-                logger.LogInformation("Admin email confirmed for existing user.");
-            }
-            // خلاص خرجنا، الأدمن موجود ومتأكد (بيمنع تكرار الإنشاء)
+            _logger.LogError("Admin credentials not found in configuration.");
             return;
         }
 
-        // 2. الأدمن مش موجود، ننشئه من الصفر
+        var existingUser = await _userManager.FindByEmailAsync(adminEmail);
+        if (existingUser is not null)
+        {
+            if (!existingUser.EmailConfirmed)
+            {
+                existingUser.EmailConfirmed = true;
+                await _userManager.UpdateAsync(existingUser);
+                _logger.LogInformation("Admin email confirmed for existing user.");
+            }
+            return;
+        }
+
         var appUser = new AppUser
         {
-            UserName = AdminEmail,
-            Email = AdminEmail,
-            EmailConfirmed = true,   // طبعاً هنخليه متأكد من الأول
+            UserName = adminEmail,
+            Email = adminEmail,
+            EmailConfirmed = true,
         };
 
-        var identityResult = await userManager.CreateAsync(appUser, AdminPassword);
+        var identityResult = await _userManager.CreateAsync(appUser, adminPassword);
         if (!identityResult.Succeeded)
         {
-            logger.LogError("Failed to create admin: {Errors}",
+            _logger.LogError("Failed to create admin: {Errors}",
                 string.Join(", ", identityResult.Errors.Select(e => e.Description)));
             return;
         }
 
-        await userManager.AddToRoleAsync(appUser, "Admin");
-        await userManager.AddToRoleAsync(appUser, "User");
+        await _userManager.AddToRoleAsync(appUser, "Admin");
+        await _userManager.AddToRoleAsync(appUser, "User");
 
         var userResult = User.Create("MoveLens Admin", appUser.Id, UserPreferences.Default);
         if (!userResult.IsSuccess)
         {
-            logger.LogError("Failed to create admin domain user.");
+            _logger.LogError("Failed to create admin domain user.");
             return;
         }
 
-        await context.Users.AddAsync(userResult.Value, ct);
-        await context.SaveChangesAsync(ct);
+        await _context.Users.AddAsync(userResult.Value, ct);
+        await _context.SaveChangesAsync(ct);
 
-        logger.LogInformation("Admin seeded: {Email}", AdminEmail);
+        _logger.LogInformation("Admin seeded: {Email}", adminEmail);
     }
 }
 
