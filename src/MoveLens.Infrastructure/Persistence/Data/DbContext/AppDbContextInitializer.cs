@@ -67,16 +67,27 @@ public sealed class AppDbContextInitializer(
 
     private async Task SeedAdminAsync(CancellationToken ct)
     {
-        
-        if (await userManager.FindByEmailAsync(AdminEmail) is not null)
+        // 1. هل الأدمن موجود بالفعل؟
+        var existingUser = await userManager.FindByEmailAsync(AdminEmail);
+        if (existingUser is not null)
+        {
+            // لو موجود بس مش متأكد، نأكد الإيميل
+            if (!existingUser.EmailConfirmed)
+            {
+                existingUser.EmailConfirmed = true;
+                await userManager.UpdateAsync(existingUser);
+                logger.LogInformation("Admin email confirmed for existing user.");
+            }
+            // خلاص خرجنا، الأدمن موجود ومتأكد (بيمنع تكرار الإنشاء)
             return;
+        }
 
-        
+        // 2. الأدمن مش موجود، ننشئه من الصفر
         var appUser = new AppUser
         {
             UserName = AdminEmail,
             Email = AdminEmail,
-            EmailConfirmed = true,
+            EmailConfirmed = true,   // طبعاً هنخليه متأكد من الأول
         };
 
         var identityResult = await userManager.CreateAsync(appUser, AdminPassword);
@@ -90,7 +101,6 @@ public sealed class AppDbContextInitializer(
         await userManager.AddToRoleAsync(appUser, "Admin");
         await userManager.AddToRoleAsync(appUser, "User");
 
-        // 2️⃣ إنشاء Domain User
         var userResult = User.Create("MoveLens Admin", appUser.Id, UserPreferences.Default);
         if (!userResult.IsSuccess)
         {

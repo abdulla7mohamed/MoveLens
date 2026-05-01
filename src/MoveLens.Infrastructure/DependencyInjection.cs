@@ -16,6 +16,7 @@ using MoveLens.Domain.Notifications.Abstractions;
 using MoveLens.Domain.Restaurants.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
+using MoveLens.Infrastructure.Caching;
 using MoveLens.Infrastructure.ExternalServices;
 using MoveLens.Infrastructure.Identity;
 using MoveLens.Infrastructure.Notifications;
@@ -160,7 +161,7 @@ public static class DependencyInjection
 
           services.AddHttpClient<IMapService, GoogleMapsService>(client =>
                 client.Timeout = TimeSpan.FromSeconds(10));
-
+        services.AddScoped<ITransportCacheService, TransportCacheService>();
         return services;
         }
 
