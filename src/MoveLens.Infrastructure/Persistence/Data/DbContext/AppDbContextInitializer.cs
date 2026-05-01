@@ -84,8 +84,8 @@ public sealed class AppDbContextInitializer
     private async Task SeedAdminAsync(CancellationToken ct)
     {
         // قراءة الإيميل والباسورد من الإعدادات
-        var adminEmail = _configuration["AdminCredentials:Email"];
-        var adminPassword = _configuration["AdminCredentials:Password"];
+        var adminEmail = Environment.GetEnvironmentVariable("AdminCredentials__Email");
+        var adminPassword = Environment.GetEnvironmentVariable("AdminCredentials__Password");
 
         // تأكيد إن القيم موجودة (اختياري)
         if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
