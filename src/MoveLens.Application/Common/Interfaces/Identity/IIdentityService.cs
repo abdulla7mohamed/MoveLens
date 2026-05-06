@@ -20,7 +20,6 @@ public interface IIdentityService
     Task<Result<Updated>> UpdateIdentityUserAsync(
        string identityId,
        string? email,
-       string? phoneNumber,
        string? currentPassword,
        string? newPassword,
        CancellationToken ct = default);

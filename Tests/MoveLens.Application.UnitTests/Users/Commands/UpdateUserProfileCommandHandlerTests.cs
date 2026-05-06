@@ -31,7 +31,7 @@ public class UpdateUserProfileCommandHandlerTests
     public async Task Handle_WithValidCommand_ReturnsSuccessResult()
     {
         // Arrange
-        var command = new UpdateUserProfileCommand("user-id-123", "New Name", "01063188954","abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
+        var command = new UpdateUserProfileCommand("user-id-123", "New Name","abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
         var user = User.Create("Old Name", "user-id-123", UserPreferences.Default).Value;
 
         _userRepositoryMock.FindByIdentityIdAsync(command.IdentityId, Arg.Any<CancellationToken>())
@@ -49,7 +49,7 @@ public class UpdateUserProfileCommandHandlerTests
     [Fact]
     public async Task Handle_WhenUserNotFound_ReturnsNotFoundError()
     {
-        var command = new UpdateUserProfileCommand("user-id-123", "New Name", "01063188954","abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
+        var command = new UpdateUserProfileCommand("user-id-123", "New Name", "abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
 
         _userRepositoryMock.FindByIdentityIdAsync(command.IdentityId, Arg.Any<CancellationToken>())
             .Returns((User?)null);
@@ -63,7 +63,7 @@ public class UpdateUserProfileCommandHandlerTests
     [Fact]
     public async Task Handle_WhenProfileUpdateFails_ReturnsDomainError()
     {
-        var command = new UpdateUserProfileCommand("user-id-123", "", "01063188954","abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
+        var command = new UpdateUserProfileCommand("user-id-123", "","abdallahhashem326@gmail.com","Abdallah21@", "Abdallah21@");
         var user = User.Create("Old Name", "user-id-123", UserPreferences.Default).Value;
 
         _userRepositoryMock.FindByIdentityIdAsync(command.IdentityId, Arg.Any<CancellationToken>())

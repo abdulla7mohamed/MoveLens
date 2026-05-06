@@ -6,14 +6,14 @@ using MoveLens.Domain.Users.Abstraction;
 
 namespace MoveLens.Infrastructure.Services;
 
-public sealed class UserRegisteredPushService
+public sealed class PushNotificationService
     : INotificationHandler<UserRegisteredEvent>
 {
     private readonly IUserRepository _users;
     private readonly IPushNotificationService _push;
     private readonly IBackgroundJobClient _backgroundJob;
 
-    public UserRegisteredPushService(
+    public PushNotificationService(
         IUserRepository users,
         IPushNotificationService push,
         IBackgroundJobClient backgroundJob)

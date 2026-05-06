@@ -47,7 +47,7 @@ public sealed class UsersController(ISender sender, IUser currentUser) : Control
 
         var result = await sender.Send(
             new UpdateUserProfileCommand(currentUser.Id, request.FullName,
-            request.Email, request.PhoneNumber,
+            request.Email,
             request.CurrentPassword, request.NewPassword), ct);
 
         return result.ToActionResult(_ => NoContent());

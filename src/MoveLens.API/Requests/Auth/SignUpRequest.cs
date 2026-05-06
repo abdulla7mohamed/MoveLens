@@ -4,5 +4,6 @@
         string FullName,
         string Email,
         string Password,
-        string ConfirmPassword);
+        string ConfirmPassword,
+        string DeviceToken);
 }

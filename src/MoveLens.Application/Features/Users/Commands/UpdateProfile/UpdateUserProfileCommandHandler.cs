@@ -24,7 +24,6 @@ public sealed class UpdateUserProfileCommandHandler(IUserRepository userReposito
         var identityResult = await _identityService.UpdateIdentityUserAsync(
            command.IdentityId,
            command.Email,
-           command.PhoneNumber,
            command.CurrentPassword,
            command.NewPassword,
            ct);

@@ -150,7 +150,6 @@ public sealed class IdentityService(
     public async Task<Result<Updated>> UpdateIdentityUserAsync(
        string identityId,
        string? email,
-       string? phoneNumber,
        string? currentPassword,
        string? newPassword,
        CancellationToken ct = default)
@@ -158,10 +157,6 @@ public sealed class IdentityService(
         var user = await userManager.FindByIdAsync(identityId);
         if (user is null)
             return Error.NotFound("Identity.UserNotFound", "User not found.");
-
-        
-        if (!string.IsNullOrWhiteSpace(phoneNumber))
-            user.PhoneNumber = phoneNumber;
 
        
         if (!string.IsNullOrWhiteSpace(email) &&

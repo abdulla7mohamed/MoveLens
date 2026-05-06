@@ -34,7 +34,8 @@ public sealed class AuthController(ISender sender) : ControllerBase
                 request.FullName,
                 request.Email,
                 request.Password,
-                request.ConfirmPassword), ct);
+                request.ConfirmPassword,
+                request.DeviceToken), ct);
 
         return result.ToActionResult(value =>
             StatusCode(201, ApiResponse<RegisterUserResponse>.SuccessResponse(
@@ -49,7 +50,7 @@ public sealed class AuthController(ISender sender) : ControllerBase
         [FromBody] LoginRequest request, CancellationToken ct)
     {
         var result = await sender.Send(
-            new LoginQuery(request.Email, request.Password), ct);
+            new LoginQuery(request.Email, request.Password,request.DeviceToken), ct);
 
         return result.ToActionResult(response =>
             Ok(ApiResponse<LoginResponse>.SuccessResponse(
