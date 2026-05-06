@@ -17,4 +17,11 @@ public interface IIdentityService
     Task<string?> GetUserNameAsync(string userId, CancellationToken ct = default);
 
     Task<Result<AppUserDto>> FindOrCreateSocialUserAsync(SocialUserInfo socialUser, CancellationToken ct = default);
+    Task<Result<Updated>> UpdateIdentityUserAsync(
+       string identityId,
+       string? email,
+       string? phoneNumber,
+       string? currentPassword,
+       string? newPassword,
+       CancellationToken ct = default);
 }

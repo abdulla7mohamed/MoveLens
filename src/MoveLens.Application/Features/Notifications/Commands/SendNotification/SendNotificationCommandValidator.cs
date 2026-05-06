@@ -1,8 +1,6 @@
 ﻿using FluentValidation;
 
-// ══════════════════════════════════════════════════════════════════════════════
-// POST /api/admin/notifications/send  (Admin — broadcast or single user)
-// ══════════════════════════════════════════════════════════════════════════════
+
 
 namespace MoveLens.Application.Features.Notifications.Commands.SendNotification;
 

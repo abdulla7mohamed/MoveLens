@@ -650,6 +650,11 @@ namespace MoveLens.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("DeviceTokens")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("DeviceTokens");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)

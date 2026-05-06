@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Hangfire;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,7 +20,7 @@ using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Infrastructure.Caching;
 using MoveLens.Infrastructure.ExternalServices;
 using MoveLens.Infrastructure.Identity;
-using MoveLens.Infrastructure.Notifications;
+using MoveLens.Infrastructure.Services;
 using MoveLens.Infrastructure.Persistence;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using MoveLens.Infrastructure.Persistence.Repositories.Complaints;
@@ -28,7 +29,6 @@ using MoveLens.Infrastructure.Persistence.Repositories.Notifications;
 using MoveLens.Infrastructure.Persistence.Repositories.Transport;
 using MoveLens.Infrastructure.Persistence.Repositories.Users;
 using MoveLens.Infrastructure.Persistence.Restaurants;
-using MoveLens.Infrastructure.Services;
 using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -43,7 +43,6 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
-
         services
             .AddSettings(configuration)
             .AddMemoryCache()
@@ -54,11 +53,23 @@ public static class DependencyInjection
             .AddEmailService()
             .AddSocialAuth()
             .AddTransport()
-            .AddNotifications();
+            .AddNotifications()
+            .BackgroundJobs(configuration);
 
         return services;
     }
+    private static IServiceCollection BackgroundJobs(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        services.AddHangfire(config => config
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UseSqlServerStorage(connectionString));
 
+        services.AddHangfireServer();   
+        return services;
+    }
     private static IServiceCollection AddSettings(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -188,12 +199,8 @@ public static class DependencyInjection
     {
         services.AddScoped<INotificationRepository, NotificationRepository>();
 
-        // Firebase FCM — requires Authorization header with Server Key
         services.AddHttpClient<IPushNotificationService,FirebasePushNotificationService>(client =>
             {
-                client.DefaultRequestHeaders.Add(
-                    "Authorization",
-                    $"key={Environment.GetEnvironmentVariable("Firebase__ServerKey")}");
                 client.Timeout = TimeSpan.FromSeconds(10);
             });
 

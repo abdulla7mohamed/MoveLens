@@ -6,7 +6,7 @@ using MoveLens.Infrastructure.Settings;
 using System.Net;
 using System.Net.Mail;
 
-namespace MoveLens.Infrastructure.Notifications;
+namespace MoveLens.Infrastructure.Services;
 
 public sealed class GmailEmailService(
     IOptions<GmailSettings> options,

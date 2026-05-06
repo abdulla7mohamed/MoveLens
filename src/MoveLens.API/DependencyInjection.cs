@@ -70,7 +70,7 @@ public static class DependencyInjection
                         {
                             Type = ReferenceType.SecurityScheme,
                             Id = "Bearer",
-                        },
+                        },  
                     },
                     Array.Empty<string>()
                 },

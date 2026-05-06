@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace MoveLens.Infrastructure.Notifications
+namespace MoveLens.Infrastructure.Services
 {
     using Microsoft.AspNetCore.Hosting;
     using MoveLens.Application.Common.Interfaces.Notifications;

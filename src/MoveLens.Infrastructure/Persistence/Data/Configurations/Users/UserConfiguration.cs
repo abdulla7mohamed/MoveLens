@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MoveLens.Domain.Users.ValueObjects;
-using MoveLens.Domain.Users.Enums;
 using MoveLens.Domain.Users.Entities;
+using MoveLens.Domain.Users.Enums;
+using MoveLens.Domain.Users.ValueObjects;
+using System.Text.Json;
 
 namespace MoveLens.Infrastructure.Persistence.Data.Configurations.Users;
 
@@ -60,7 +62,16 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
                 .HasColumnName("FavoriteGovernorates")
                 .HasMaxLength(500);
         });
-
+        builder.Property(e => e.DeviceTokens)
+        .HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new(),
+            new ValueComparer<List<string>>(
+                (c1, c2) => c1!.SequenceEqual(c2!),
+                c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                c => c.ToList()))
+        .HasColumnName("DeviceTokens")
+        .HasColumnType("nvarchar(max)");
 
         builder.Property(u => u.CreatedAtUtc).IsRequired();
         builder.Property(u => u.LastModifiedUtc).IsRequired();

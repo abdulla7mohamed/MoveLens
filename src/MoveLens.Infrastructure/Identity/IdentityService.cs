@@ -145,4 +145,56 @@ public sealed class IdentityService(
         var claims = await userManager.GetClaimsAsync(user);
         return new AppUserDto(user.Id, user.Email!, roles, claims);
     }
+
+
+    public async Task<Result<Updated>> UpdateIdentityUserAsync(
+       string identityId,
+       string? email,
+       string? phoneNumber,
+       string? currentPassword,
+       string? newPassword,
+       CancellationToken ct = default)
+    {
+        var user = await userManager.FindByIdAsync(identityId);
+        if (user is null)
+            return Error.NotFound("Identity.UserNotFound", "User not found.");
+
+        
+        if (!string.IsNullOrWhiteSpace(phoneNumber))
+            user.PhoneNumber = phoneNumber;
+
+       
+        if (!string.IsNullOrWhiteSpace(email) &&
+            !user.Email!.Equals(email, StringComparison.OrdinalIgnoreCase))
+        {
+            user.Email = email;
+            user.UserName = email;
+            user.EmailConfirmed = false; 
+        }
+
+      
+        if (!string.IsNullOrWhiteSpace(newPassword))
+        {
+            if (string.IsNullOrWhiteSpace(currentPassword))
+                return Error.Validation("Identity.CurrentPasswordRequired",
+                    "Current password is required to set a new password.");
+
+            var changeResult = await userManager.ChangePasswordAsync(
+                user, currentPassword, newPassword);
+            if (!changeResult.Succeeded)
+            {
+                var err = changeResult.Errors.First();
+                return Error.Validation(err.Code, err.Description);
+            }
+        }
+
+        var updateResult = await userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            var err = updateResult.Errors.First();
+            return Error.Validation(err.Code, err.Description);
+        }
+
+        return Result.Updated;
+    }
 }

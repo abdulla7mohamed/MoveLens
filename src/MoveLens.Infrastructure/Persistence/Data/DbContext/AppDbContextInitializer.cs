@@ -85,8 +85,9 @@ public sealed class AppDbContextInitializer
     {
         // قراءة الإيميل والباسورد من الإعدادات
         var adminEmail = Environment.GetEnvironmentVariable("AdminCredentials__Email");
+        Console.WriteLine("Admin email");
         var adminPassword = Environment.GetEnvironmentVariable("AdminCredentials__Password");
-
+        Console.WriteLine("Admin paswword");
         // تأكيد إن القيم موجودة (اختياري)
         if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
         {

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Hangfire;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MoveLens.Application.Common.Errors;
@@ -16,12 +17,13 @@ public sealed class OtpService(
     IEmailService emailService,
      IEmailTempService templateService,
     IOptions<OtpSettings> options,
-    ILogger<OtpService> logger)
+    ILogger<OtpService> logger,
+    IBackgroundJobClient backgroundJobClient)
     : IOtpService
 {
     private readonly OtpSettings _settings = options.Value;
 
-    
+    [AutomaticRetry(Attempts = 1)]
     public async Task<Result<Success>> SendEmailConfirmationAsync(
         string email, CancellationToken ct = default)
     {
@@ -36,17 +38,11 @@ public sealed class OtpService(
 
         await userManager.SetAuthenticationTokenAsync(user, "Email", "EmailConfirmation", otp);
 
-        var sent = await emailService.SendAsync(
+
+        backgroundJobClient.Enqueue(() => emailService.SendAsync(
             to: email,
             subject: "MoveLens — تأكيد البريد الإلكتروني",
-            htmlBody: htmlbody,
-            ct: ct);
-
-        if (!sent)
-        {
-            logger.LogError("Failed to send confirmation OTP to {Email}", email);
-            return ApplicationErrors.Otp.SendFailed;
-        }
+            htmlBody: htmlbody));
 
         logger.LogInformation("Confirmation OTP sent to {Email}", email);
         return Result.Success;
@@ -79,30 +75,22 @@ public sealed class OtpService(
         var user = await userManager.FindByEmailAsync(email);
         return user?.EmailConfirmed ?? false;
     }
-
+    [AutomaticRetry(Attempts = 1)]
     public async Task<Result<Success>> SendPasswordResetAsync(
         string email, CancellationToken ct = default)
     {
         var user = await userManager.FindByEmailAsync(email);
         if (user is null || !user.EmailConfirmed)
-            return Result.Success; // لا نكشف
+            return Result.Success;
 
         var otp = GenerateOtp();
         var htmlbody = templateService.GetOtpTemplate(otp);
 
         await userManager.SetAuthenticationTokenAsync(user, "Email", "PasswordReset", otp);
-
-        var sent = await emailService.SendAsync(
+        backgroundJobClient.Enqueue(() => emailService.SendAsync(
             to: email,
             subject: "MoveLens — إعادة تعيين كلمة المرور",
-            htmlBody: htmlbody,
-            ct: ct);
-
-        if (!sent)
-        {
-            logger.LogError("Failed to send reset OTP to {Email}", email);
-            return ApplicationErrors.Otp.SendFailed;
-        }
+            htmlBody: htmlbody));
 
         logger.LogInformation("Reset OTP sent to {Email}", email);
         return Result.Success;
@@ -135,7 +123,7 @@ public sealed class OtpService(
         return Result.Success;
     }
 
-    private string GenerateOtp()  
+    private string GenerateOtp()
     {
         var bytes = new byte[4];
         RandomNumberGenerator.Fill(bytes);

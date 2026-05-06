@@ -38,6 +38,10 @@ public sealed class RegisterUserCommandHandler(
         if (userResult.IsError)
             return userResult.Errors;
 
+        if (!string.IsNullOrWhiteSpace(command.DeviceToken))
+            userResult.Value.AddDeviceToken(command.DeviceToken);
+
+
         try
         {
             await userRepository.AddAsync(userResult.Value, ct);

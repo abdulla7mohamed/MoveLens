@@ -10,7 +10,8 @@ namespace MoveLens.Domain.Users.Entities;
     {
         public string FullName { get; private set; } = default!;
         public string IdentityId { get; private set; } = default!;
-        public UserPreferences Preferences { get; private set; } = default!;
+        public List<string> DeviceTokens { get; private set; } = new();
+    public UserPreferences Preferences { get; private set; } = default!;
         public bool IsActive { get; private set; }
 
         private User() { }
@@ -47,24 +48,38 @@ namespace MoveLens.Domain.Users.Entities;
             return user;
         }
 
-
-        public Result<Updated> UpdateProfile(string? fullName)
+        public Result<Success> AddDeviceToken(string token)
         {
-            if (!IsActive)
-                return UserErrors.CannotUpdateDeactivated;
-
-            if (string.IsNullOrWhiteSpace(fullName))
-                return Error.Validation("User.InvalidFullName", "Full name cannot be empty.");
-
-            if (fullName.Length > 100)
-                return Error.Validation("User.FullNameTooLong", "Full name must not exceed 100 characters.");
-
-            FullName = fullName.Trim();
-
-            AddDomainEvent(new UserProfileUpdatedEvent(Id, FullName));
-
-            return Result.Updated;
+            if (string.IsNullOrWhiteSpace(token))
+                return Error.Validation("DeviceToken.Invalid", "Token cannot be empty.");
+            if (DeviceTokens.Contains(token))
+                return Result.Success; 
+            DeviceTokens.Add(token);
+            return Result.Success;
         }
+
+        public Result<Success> RemoveDeviceToken(string token)
+        {
+            DeviceTokens.Remove(token);
+            return Result.Success;
+        }
+        public Result<Updated> UpdateProfile(string? fullName)
+            {
+                if (!IsActive)
+                    return UserErrors.CannotUpdateDeactivated;
+
+                if (string.IsNullOrWhiteSpace(fullName))
+                    return Error.Validation("User.InvalidFullName", "Full name cannot be empty.");
+
+                if (fullName.Length > 100)
+                    return Error.Validation("User.FullNameTooLong", "Full name must not exceed 100 characters.");
+
+                FullName = fullName.Trim();
+
+                AddDomainEvent(new UserProfileUpdatedEvent(Id, FullName));
+
+                return Result.Updated;
+            }
 
         public Result<Updated> UpdatePreferences(UserPreferences preferences)
         {

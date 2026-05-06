@@ -13,7 +13,8 @@ namespace MoveLens.Application.Features.Users.Commands.Register
         string FullName,
         string Email,
         string Password,
-        string ConfirmPassword
+        string ConfirmPassword,
+        string? DeviceToken = null
     ) : IRequest<Result<RegisterUserResponse>>;
 
 

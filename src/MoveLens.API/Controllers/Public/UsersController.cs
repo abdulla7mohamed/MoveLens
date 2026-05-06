@@ -46,7 +46,9 @@ public sealed class UsersController(ISender sender, IUser currentUser) : Control
                 "User identity could not be resolved."));
 
         var result = await sender.Send(
-            new UpdateUserProfileCommand(currentUser.Id, request.FullName), ct);
+            new UpdateUserProfileCommand(currentUser.Id, request.FullName,
+            request.Email, request.PhoneNumber,
+            request.CurrentPassword, request.NewPassword), ct);
 
         return result.ToActionResult(_ => NoContent());
     }

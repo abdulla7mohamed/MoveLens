@@ -42,7 +42,21 @@ public sealed class LoginQueryHandler(
         if (!user.IsActive)
             return UserErrors.AccountDeactivated;
 
-        var tokenResult = await tokenProvider.GenerateJwtTokenAsync(authResult.Value, ct);
+
+        if (!string.IsNullOrWhiteSpace(query.DeviceToken))
+        {
+            var addResult = user.AddDeviceToken(query.DeviceToken);
+            if (addResult.IsError)
+            {
+                logger.LogWarning("Invalid device token for user {UserId}", user.Id);
+            }
+            else
+            {
+                await userRepository.UpdateAsync(user, ct);
+            }
+        }
+
+            var tokenResult = await tokenProvider.GenerateJwtTokenAsync(authResult.Value, ct);
         if (tokenResult.IsError)
         {
             logger.LogError("Token gen failed for {UserId}", authResult.Value.UserId);

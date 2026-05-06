@@ -1,52 +1,83 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Google.Apis.Auth.OAuth2;
+using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Interfaces.Notifications;
-using System;
-using System.Collections.Generic;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
+using System.Text.Json;
 
-namespace MoveLens.Infrastructure.ExternalServices
+namespace MoveLens.Infrastructure.ExternalServices;
+
+public sealed class FirebasePushNotificationService : IPushNotificationService
 {
-    public sealed class FirebasePushNotificationService(
+    private readonly HttpClient _httpClient;
+    private readonly GoogleCredential _credential;
+    private readonly string _projectId;
+    private readonly ILogger<FirebasePushNotificationService> _logger;
+
+    private const string FcmV1UrlTemplate = "https://fcm.googleapis.com/v1/projects/{0}/messages:send";
+
+    public FirebasePushNotificationService(
         HttpClient httpClient,
         ILogger<FirebasePushNotificationService> logger)
-        : IPushNotificationService
     {
-        private const string FcmUrl = "https://fcm.googleapis.com/fcm/send";
+        _httpClient = httpClient;
+        _logger = logger;
 
-        public async Task<bool> SendAsync(
-            string deviceToken,
-            string title,
-            string body,
-            Dictionary<string, string>? data = null,
-            CancellationToken ct = default)
+        var serviceAccountJson = Environment.GetEnvironmentVariable("Firebase__ServiceAccountJson")
+            ?? throw new InvalidOperationException("Firebase__ServiceAccountJson is missing.");
+
+        _credential = GoogleCredential.FromJson(serviceAccountJson)
+            .CreateScoped("https://www.googleapis.com/auth/firebase.messaging");
+
+        using var doc = JsonDocument.Parse(serviceAccountJson);
+        _projectId = doc.RootElement.GetProperty("project_id").GetString()!;
+    }
+
+    public async Task<bool> SendAsync(
+        string deviceToken,
+        string title,
+        string body,
+        Dictionary<string, string>? data = null,
+        CancellationToken ct = default)
+    {
+        try
         {
-            var payload = new
+            var token = await _credential.UnderlyingCredential.GetAccessTokenForRequestAsync(
+                cancellationToken: ct);
+
+            var message = new
             {
-                to = deviceToken,
-                notification = new { title, body },
-                data = data ?? new Dictionary<string, string>()
+                message = new
+                {
+                    token = deviceToken,
+                    notification = new { title, body },
+                    data = data ?? new Dictionary<string, string>()
+                }
             };
 
-            try
+            var url = string.Format(FcmV1UrlTemplate, _projectId);
+            var request = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                var response = await httpClient.PostAsJsonAsync(FcmUrl, payload, ct);
+                Content = JsonContent.Create(message)
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                if (!response.IsSuccessStatusCode)
-                {
-                    logger.LogWarning(
-                        "FCM push failed — Status: {Status}", response.StatusCode);
-                    return false;
-                }
+            var response = await _httpClient.SendAsync(request, ct);
 
-                logger.LogInformation("Push notification sent to device.");
-                return true;
-            }
-            catch (Exception ex)
+            if (!response.IsSuccessStatusCode)
             {
-                logger.LogError(ex, "FCM push notification failed.");
+                var errorBody = await response.Content.ReadAsStringAsync(ct);
+                _logger.LogWarning("FCM v1 failed: {StatusCode} -> {Error}", response.StatusCode, errorBody);
                 return false;
             }
+
+            _logger.LogInformation("Push notification sent successfully.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FCM v1 push failed.");
+            return false;
         }
     }
 }

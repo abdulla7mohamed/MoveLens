@@ -4,7 +4,7 @@ namespace MoveLens.Domain.Users.Abstraction;
 
 public interface IUserRepository
 {
-    Task<User?> FindByIdAsync(string id, CancellationToken ct = default);
+    Task<User?> FindByIdAsync(Guid id, CancellationToken ct = default);
 
     Task<User?> FindByIdentityIdAsync(string identityId, CancellationToken ct = default);
 

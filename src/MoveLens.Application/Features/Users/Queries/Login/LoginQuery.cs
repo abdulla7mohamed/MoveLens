@@ -7,5 +7,6 @@ namespace MoveLens.Application.Features.Users.Queries.Login;
 
 public sealed record LoginQuery(
     string Email,
-    string Password
+    string Password,
+    string? DeviceToken = null
 ) : IRequest<Result<LoginResponse>>;
