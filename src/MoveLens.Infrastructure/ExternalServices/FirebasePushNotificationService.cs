@@ -17,22 +17,40 @@ public sealed class FirebasePushNotificationService : IPushNotificationService
     private const string FcmV1UrlTemplate = "https://fcm.googleapis.com/v1/projects/{0}/messages:send";
 
     public FirebasePushNotificationService(
-        HttpClient httpClient,
-        ILogger<FirebasePushNotificationService> logger)
+           HttpClient httpClient,
+           ILogger<FirebasePushNotificationService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
 
-        var serviceAccountJson = Environment.GetEnvironmentVariable("Firebase__ServiceAccountJson")
-            ?? throw new InvalidOperationException("Firebase__ServiceAccountJson is missing.");
+        var serviceAccountPath =
+            Environment.GetEnvironmentVariable("Firebase__ServiceAccountPath")
+            ?? "Secrets/firebase-service-account.json";
 
-        _credential = GoogleCredential.FromJson(serviceAccountJson)
+        var fullPath = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            serviceAccountPath);
+
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException(
+                $"Firebase service account file was not found: {fullPath}");
+
+        var serviceAccountJson = File.ReadAllText(fullPath);
+
+#pragma warning disable CS0618
+        _credential = GoogleCredential
+            .FromFile(fullPath)
             .CreateScoped("https://www.googleapis.com/auth/firebase.messaging");
+#pragma warning restore CS0618
 
         using var doc = JsonDocument.Parse(serviceAccountJson);
-        _projectId = doc.RootElement.GetProperty("project_id").GetString()!;
-    }
 
+        _projectId = doc.RootElement
+            .GetProperty("project_id")
+            .GetString()
+            ?? throw new InvalidOperationException(
+                "Firebase project_id is missing.");
+    }
     public async Task<bool> SendAsync(
         string deviceToken,
         string title,

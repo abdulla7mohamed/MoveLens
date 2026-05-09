@@ -29,5 +29,13 @@
 			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
 		</Content>
 	</ItemGroup>
+	<ItemGroup>
+	  <Content Remove="Secrets\firebase-service-account.json" />
+	</ItemGroup>
+	<ItemGroup>
+	  <None Include="Secrets\firebase-service-account.json">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
 
 </Project>
