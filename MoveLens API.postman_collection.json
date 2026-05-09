@@ -20,6 +20,16 @@
                 {
                   "name": "/api/auth/signup",
                   "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [
+                        {
+                          "key": "token",
+                          "value": "{{access_token}}}",
+                          "type": "string"
+                        }
+                      ]
+                    },
                     "method": "POST",
                     "header": [
                       {
@@ -29,7 +39,7 @@
                     ],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"fullName\": \"string\",\n  \"email\": \"string\",\n  \"password\": \"string\",\n  \"confirmPassword\": \"string\"\n}",
+                      "raw": "{\n  \"fullName\": \"Nader\",\n  \"email\": \"nadersam33r@gmail.com\",\n  \"password\": \"Nader2121@\",\n  \"confirmPassword\": \"Nader2121@\",\n  \"devicetoken\":\"\"\n}",
                       "options": {
                         "raw": {
                           "headerFamily": "json",
@@ -67,7 +77,7 @@
                         ],
                         "body": {
                           "mode": "raw",
-                          "raw": "{\n  \"fullName\": \"string\",\n  \"email\": \"string\",\n  \"password\": \"string\",\n  \"confirmPassword\": \"string\"\n}",
+                          "raw": "{\n  \"fullName\": \"string\",\n  \"email\": \"string\",\n  \"password\": \"string\",\n  \"confirmPassword\": \"string\",\n   \"devicetoken\":\"njnijopjaspfkqwpfkq\"\n}",
                           "options": {
                             "raw": {
                               "headerFamily": "json",
@@ -113,7 +123,7 @@
                     ],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"email\": \"string\",\n  \"password\": \"string\"\n}",
+                      "raw": "{\n  \"email\": \"abdallahhashem326@gmail.com\",\n  \"password\": \"Abdullah2121@\",\n   \"devicetoken\":\"njnijopjaspfkqwpfkq\"\n}\n",
                       "options": {
                         "raw": {
                           "headerFamily": "json",
@@ -151,7 +161,7 @@
                         ],
                         "body": {
                           "mode": "raw",
-                          "raw": "{\n  \"email\": \"string\",\n  \"password\": \"string\"\n}",
+                          "raw": "{\n  \"email\": \"string\",\n  \"password\": \"string\",\n   \"devicetoken\":\"njnijopjaspfkqwpfkq\"\n}\n",
                           "options": {
                             "raw": {
                               "headerFamily": "json",
@@ -767,9 +777,9 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/complaints",
+                  "raw": "{{base_url}}/api/complaints",
                   "host": [
-                    "{{baseUrl}}"
+                    "{{base_url}}"
                   ],
                   "path": [
                     "api",
@@ -2767,7 +2777,7 @@
                         ],
                         "body": {
                           "mode": "raw",
-                          "raw": "{\n  \"fullName\": \"string\"\n}",
+                          "raw": "{\n  \"fullName\": \"Abdullah Hashem\",\n  \"email\": \"abdullah@example.com\",\n  \"currentPassword\": \"OldPassword123!\",\n  \"newPassword\": \"NewPassword456!\"\n}",
                           "options": {
                             "raw": {
                               "headerFamily": "json",
