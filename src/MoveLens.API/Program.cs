@@ -27,7 +27,7 @@ app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "MoveLens API v1");
-    options.RoutePrefix = "swagger"; 
+    options.RoutePrefix = ""; 
 });
 
 app.UseSerilogRequestLogging();
@@ -39,5 +39,4 @@ app.UseAuthorization();
 app.UseHangfireDashboard("/hangfire");
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.MapControllers();
-
 app.Run();
