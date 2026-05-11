@@ -51,9 +51,14 @@ public sealed class RegisterUserCommandHandler(
             logger.LogError(ex, "DB error for {Email}", command.Email);
             return Error.Unexpected("Database.Error", "Failed to save user.");
         }
+        await context.SaveChangesAsync();
 
         await otpService.SendEmailConfirmationAsync(command.Email, ct);
-         await context.SaveChangesAsync();
-        return mapper.Map<RegisterUserResponse>(userResult.Value);
+        var response = mapper.Map<RegisterUserResponse>(userResult.Value);
+
+        if (response is null)
+            throw new Exception("MAPPER RETURNED NULL");
+
+        return response;
     }
 }

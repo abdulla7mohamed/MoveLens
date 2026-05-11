@@ -17,7 +17,9 @@ using MoveLens.Domain.Users.Enums;
 using MoveLens.Domain.Users.ValueObjects;
 using MoveLens.Infrastructure.Identity;
 
-
+// FIX: Place.cs uses Entertainment.Enums.OutingMood alias
+// So seed must use Entertainment enum values only (1-4)
+// Users.Enums.OutingMood has Adventure=5, Cultural=6 — NOT in Entertainment enum
 using EntertainmentMood = MoveLens.Domain.Users.Enums.OutingMood;
 using UserMood = MoveLens.Domain.Users.Enums.OutingMood;
 
@@ -30,9 +32,10 @@ public sealed class AppDbContextInitializer(
     ILogger<AppDbContextInitializer> logger)
 {
     private const string AdminEmail = "abdallahhashem326@gmail.com";
-    private const string AdminPassword = "abdullah2121@";
+    private const string AdminPassword = "Abdullah2121@";
     private const string UserPassword = "User@12345";
 
+    // ── Entry Points ──────────────────────────────────────────────────────────
 
     public async Task MigrateAsync(CancellationToken ct = default)
     {
@@ -52,6 +55,7 @@ public sealed class AppDbContextInitializer(
     {
         try
         {
+            // Strict FK dependency order
             await SeedRolesAsync();
             var domainUserIds = await SeedUsersAsync(ct);
             var governorateId = await SeedGovernorateAsync(ct);
@@ -73,6 +77,9 @@ public sealed class AppDbContextInitializer(
         }
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // 1. ROLES
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedRolesAsync()
     {
@@ -86,7 +93,9 @@ public sealed class AppDbContextInitializer(
         }
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 2. USERS — returns domain User IDs (Guid) for FK use
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task<List<Guid>> SeedUsersAsync(CancellationToken ct)
     {
@@ -116,7 +125,7 @@ public sealed class AppDbContextInitializer(
         await userManager.AddToRoleAsync(appUser, "Admin");
         await userManager.AddToRoleAsync(appUser, "User");
 
-       
+        // FIX: use !IsError not IsSuccess
         var domain = User.Create("MoveLens Admin", appUser.Id, UserPreferences.Default);
         if (!domain.IsError)
         {
@@ -134,7 +143,8 @@ public sealed class AppDbContextInitializer(
 
         var samples = new[]
         {
-
+            // FIX: use only UserMood values (Users.Enums.OutingMood)
+            // Adventure=5 and Cultural=6 exist only in Users enum
             new { FullName = "Ahmed Hassan",   Email = "ahmed.hassan@gmail.com",   Mood = UserMood.Family,    Budget = 350m },
             new { FullName = "Fatma Ali",       Email = "fatma.ali@gmail.com",      Mood = UserMood.Family,    Budget = 500m },
             new { FullName = "Sara Mohamed",    Email = "sara.mohamed@gmail.com",   Mood = UserMood.Romantic,  Budget = 600m },
@@ -207,7 +217,7 @@ public sealed class AppDbContextInitializer(
         if (await context.Governorates.AnyAsync(ct))
             return await context.Governorates.Select(g => g.Id).FirstAsync(ct);
 
-        var result = Governorate.Create("Cairo");
+        var result = Governorate.Create("Alexandria");
         if (result.IsError)
         {
             logger.LogError("Governorate creation failed.");
@@ -217,10 +227,13 @@ public sealed class AppDbContextInitializer(
         await context.Governorates.AddAsync(result.Value, ct);
         await context.SaveChangesAsync(ct);
 
-        logger.LogInformation("Governorate seeded: Cairo");
+        logger.LogInformation("Governorate seeded: Alexandria");
         return result.Value.Id;
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // 4. STATIONS
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task<List<Guid>> SeedStationsAsync(Guid governorateId, CancellationToken ct)
     {
@@ -258,6 +271,10 @@ public sealed class AppDbContextInitializer(
         logger.LogInformation("Seeded {Count} stations.", ids.Count);
         return ids;
     }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 5. TRANSPORT ROUTES
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedTransportRoutesAsync(List<Guid> stationIds, CancellationToken ct)
     {
@@ -307,7 +324,12 @@ public sealed class AppDbContextInitializer(
         logger.LogInformation("Seeded {Count} transport routes.", seeded);
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 6. PLACES
+    // FIX: Use EntertainmentMood (alias for Entertainment.Enums.OutingMood)
+    // because Place.Create accepts Entertainment.Enums.OutingMood
+    // Adventure & Cultural are NOT in Entertainment enum — use Family/Romantic/Youthful/Calm only
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task<List<Guid>> SeedPlacesAsync(Guid governorateId, CancellationToken ct)
     {
@@ -321,7 +343,7 @@ public sealed class AppDbContextInitializer(
                   Cat   = PlaceCategory.Museum,
                   Lat   = 31.2017, Lng = 29.9049,
                   Addr  = "Tariq Al-Horreya, Alexandria",
-                 
+                  // FIX: only use moods that exist in Entertainment.Enums.OutingMood (1-4)
                   Moods = new List<EntertainmentMood>{ EntertainmentMood.Family,   EntertainmentMood.Calm },
                   Photos = new List<string>{ "https://cdn.movelens.app/places/museum.jpg" } },
 
@@ -423,7 +445,9 @@ public sealed class AppDbContextInitializer(
         return ids;
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 7. RESTAURANTS
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task<List<Guid>> SeedRestaurantsAsync(Guid governorateId, CancellationToken ct)
     {
@@ -513,7 +537,11 @@ public sealed class AppDbContextInitializer(
         return ids;
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 8. COMPLAINTS
+    // FIX: use domainUserIds (Guid) not identityIds
+    // FIX: Complaint.Create takes Guid userId = domain user ID
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedComplaintsAsync(
         List<Guid> domainUserIds, List<Guid> stationIds, CancellationToken ct)
@@ -568,7 +596,10 @@ public sealed class AppDbContextInitializer(
         logger.LogInformation("Seeded {Count} complaints.", seeded);
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 9. NOTIFICATIONS
+    // FIX: use domainUserIds (Guid)
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedNotificationsAsync(
         List<Guid> domainUserIds, CancellationToken ct)
@@ -611,7 +642,11 @@ public sealed class AppDbContextInitializer(
         logger.LogInformation("Seeded {Count} notifications.", seeded);
     }
 
-
+    // ══════════════════════════════════════════════════════════════════════════
+    // 10. PLACE RATINGS
+    // FIX: unique index = (PlaceId, UserId) — no duplicate (PlaceIdx, UserIdx) combo
+    // FIX: use domainUserIds directly
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedPlaceRatingsAsync(
         List<Guid> placeIds, List<Guid> domainUserIds, CancellationToken ct)
@@ -619,7 +654,7 @@ public sealed class AppDbContextInitializer(
         if (await context.PlaceRatings.AnyAsync(ct)) return;
         if (placeIds.Count == 0 || domainUserIds.Count == 0) return;
 
-        
+        // FIX: each (PlaceIdx, UserIdx) combination is unique — no duplicates
         var ratings = new (int Pi, int Ui, double R, string? Rev)[]
         {
             (0, 0, 5.0, "Stunning museum, very well organized."),
@@ -657,6 +692,11 @@ public sealed class AppDbContextInitializer(
         logger.LogInformation("Seeded {Count} place ratings.", seeded);
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // 11. RESTAURANT RATINGS
+    // FIX: unique index = (RestaurantId, UserId) — each user rates each restaurant once
+    // FIX: removed duplicate (0,0) and (0,1) same-restaurant ratings
+    // ══════════════════════════════════════════════════════════════════════════
 
     private async Task SeedRestaurantRatingsAsync(
         List<Guid> restaurantIds, List<Guid> domainUserIds, CancellationToken ct)
@@ -664,6 +704,7 @@ public sealed class AppDbContextInitializer(
         if (await context.RestaurantRatings.AnyAsync(ct)) return;
         if (restaurantIds.Count == 0 || domainUserIds.Count == 0) return;
 
+        // FIX: each restaurant index paired with a DIFFERENT user index — no duplicate (Ri, Ui)
         var ratings = new (int Ri, int Ui, double R, string? Rev)[]
         {
             (0, 0, 5.0, "Best grilled meat in Alexandria!"),
@@ -676,6 +717,7 @@ public sealed class AppDbContextInitializer(
             (7, 7, 4.0, "Lovely historic cafe, great pastries."),
             (8, 8, 4.5, "Maison Thomas pizza is a classic, never disappoints."),
             (9, 9, 4.3, "Great buffet variety and beautiful sea view."),
+            // Cross ratings — user 0 also rates restaurant 1 (different pair)
             (0, 1, 4.5, "Great food but service can be slow."),
             (1, 0, 4.8, "Incredible seafood selection."),
             (2, 3, 4.0, "Cozy atmosphere and good prices."),
@@ -700,7 +742,7 @@ public sealed class AppDbContextInitializer(
     }
 }
 
-
+// ── Extension ─────────────────────────────────────────────────────────────────
 
 public static class AppDbContextInitializerExtensions
 {

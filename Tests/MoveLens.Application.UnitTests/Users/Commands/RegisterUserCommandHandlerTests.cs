@@ -50,7 +50,7 @@ public class RegisterUserCommandHandlerTests
     public async Task Handle_WithValidCommand_ReturnsSuccessResult()
     {
         
-        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1","device-token-123");
         var authModel = new AppUserDto("identity-123", "test@test.com", new List<string>(), new List<System.Security.Claims.Claim>());
 
         _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
@@ -72,7 +72,7 @@ public class RegisterUserCommandHandlerTests
     public async Task Handle_WhenIdentityFails_ReturnsErrorResult()
     {
         
-        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1","device-token-123");
         var identityError = (Result<AppUserDto>)Error.Failure("Identity.Failed", "Failed");
 
         _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
@@ -89,7 +89,7 @@ public class RegisterUserCommandHandlerTests
     [Fact]
     public async Task Handle_WhenOtpSendingFails_RollsRegistrationBack()
     {
-        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1");
+        var command = new RegisterUserCommand("John Doe", "test@test.com", "Password1", "Password1","device-token-123");
         var authModel = new AppUserDto("identity-123", "test@test.com", new List<string>(), new List<System.Security.Claims.Claim>());
 
         _identityServiceMock.CreateAsync(command.Email, command.Password, Arg.Any<CancellationToken>())

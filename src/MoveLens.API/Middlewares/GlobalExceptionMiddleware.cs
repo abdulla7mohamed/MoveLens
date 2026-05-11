@@ -33,17 +33,9 @@ public sealed class GlobalExceptionMiddleware(
 
             var problem = new ProblemDetails
             {
-                Title = "An error occurred while processing your request",
-                Status = (int)statusCode,
-                Detail = env.IsDevelopment()
-                    ? ex.ToString()
-                    : ex.Message,
-                Instance = context.Request.Path,
-                Extensions =
-                {
-                    ["traceId"] = context.TraceIdentifier,
-                    ["exceptionType"] = ex.GetType().Name
-                }
+                Title = "Error",
+                Status = 500,
+                Detail = ex.Message
             };
 
             await context.Response.WriteAsJsonAsync(problem, JsonOptions);

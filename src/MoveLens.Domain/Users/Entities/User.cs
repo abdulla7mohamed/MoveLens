@@ -48,22 +48,22 @@ namespace MoveLens.Domain.Users.Entities;
             return user;
         }
 
-        public Result<Success> AddDeviceToken(string token)
-        {
-            if (string.IsNullOrWhiteSpace(token))
-                return Error.Validation("DeviceToken.Invalid", "Token cannot be empty.");
-            if (DeviceTokens.Contains(token))
-                return Result.Success; 
-            DeviceTokens.Add(token);
+    public Result<Success> AddDeviceToken(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return Error.Validation("DeviceToken.Invalid", "Token cannot be empty.");
+        if (DeviceTokens.Contains(token))
             return Result.Success;
-        }
+        DeviceTokens.Add(token);
+        return Result.Success;
+    }
 
-        public Result<Success> RemoveDeviceToken(string token)
-        {
-            DeviceTokens.Remove(token);
-            return Result.Success;
-        }
-        public Result<Updated> UpdateProfile(string? fullName)
+    public Result<Success> RemoveDeviceToken(string token)
+    {
+        DeviceTokens.Remove(token);
+        return Result.Success;
+    }
+    public Result<Updated> UpdateProfile(string? fullName)
             {
                 if (!IsActive)
                     return UserErrors.CannotUpdateDeactivated;

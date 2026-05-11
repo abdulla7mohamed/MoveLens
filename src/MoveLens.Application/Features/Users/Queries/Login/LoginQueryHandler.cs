@@ -9,6 +9,7 @@ using MoveLens.Application.Features.Users.Dtos;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Domain.Users.Errors;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace MoveLens.Application.Features.Users.Queries.Login;
 
@@ -44,19 +45,20 @@ public sealed class LoginQueryHandler(
 
 
         if (!string.IsNullOrWhiteSpace(query.DeviceToken))
+            user.AddDeviceToken(query.DeviceToken);
+
+        try
         {
-            var addResult = user.AddDeviceToken(query.DeviceToken);
-            if (addResult.IsError)
-            {
-                logger.LogWarning("Invalid device token for user {UserId}", user.Id);
-            }
-            else
-            {
-                await userRepository.UpdateAsync(user, ct);
-            }
+            await userRepository.UpdateAsync(user, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "DB error for {user}", user);
+            return Error.Unexpected("Database.Error", "Failed to save user.");
         }
 
-            var tokenResult = await tokenProvider.GenerateJwtTokenAsync(authResult.Value, ct);
+
+        var tokenResult = await tokenProvider.GenerateJwtTokenAsync(authResult.Value, ct);
         if (tokenResult.IsError)
         {
             logger.LogError("Token gen failed for {UserId}", authResult.Value.UserId);

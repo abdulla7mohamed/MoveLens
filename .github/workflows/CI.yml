@@ -1,43 +1,75 @@
-name: Publish
+name: Build and deploy ASP.Net Core app with migrations
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '10.x'
+  AZURE_APP_NAME: 'MoveLens' 
 
 jobs:
-  publish:
+  build:
     runs-on: windows-latest
-    env:
-      ConnectionStrings__DefaultConnection: ${{ secrets.CONNECTION_STRING }}
+    permissions:
+      contents: read
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup .NET 10
+      - name: Set up .NET Core
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Restore
-        run: dotnet restore ./MoveLens.slnx
+      - name: Build and Publish
+        run: |
+          dotnet restore ./MoveLens.slnx
+          dotnet build ./MoveLens.slnx --configuration Release --no-restore
+          dotnet publish ./src/MoveLens.API/MoveLens.API.csproj --configuration Release --no-build --output ./publish
 
-      - name: Build
-        run: dotnet build ./MoveLens.slnx --configuration Release --no-restore
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: .net-app
+          path: ./publish
 
-      - name: Install EF Tool
+  deploy:
+    runs-on: windows-latest
+    needs: build
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: .net-app
+
+      - name: Login to Azure via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+
+      - name: Setup EF Tool
         run: dotnet tool install --global dotnet-ef
 
-      - name: Apply Migrations
+      - name: Apply EF Core Migrations
         run: dotnet ef database update --project ./src/MoveLens.Infrastructure --startup-project ./src/MoveLens.API
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.CONNECTION_STRING }}
 
-      - name: Set Environment
+      - name: Set Production Environment
         run: echo "ASPNETCORE_ENVIRONMENT=Production" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Publish
-        run: dotnet publish ./src/MoveLens.API/MoveLens.API.csproj --configuration Release --no-restore --output ./publish
-
-      - name: Deploy
-        run: dotnet msbuild ./src/MoveLens.API/MoveLens.API.csproj /p:Configuration=Release /p:DeployOnBuild=true /p:WebPublishMethod=MSDeploy /p:MSDeployServiceURL=${{ secrets.DEPLOY_SERVER }} /p:DeployIisAppPath=${{ secrets.DEPLOY_SITE }} /p:UserName=${{ secrets.DEPLOY_USERNAME }} /p:Password=${{ secrets.DEPLOY_PASSWORD }} /p:AllowUntrustedCertificate=true
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_APP_NAME }}
+          package: ./publish

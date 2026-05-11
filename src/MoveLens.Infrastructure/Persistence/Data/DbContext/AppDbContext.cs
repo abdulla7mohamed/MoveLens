@@ -28,44 +28,43 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IMediat
     public DbSet<PlaceRating> PlaceRatings => Set<PlaceRating>();
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<RestaurantRating> RestaurantRatings => Set<RestaurantRating>();
-    public DbSet<Notification> Notifications => Set<Notification>(); 
+    public DbSet<Notification> Notifications => Set<Notification>();
 
 
-
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
-        var result = await base.SaveChangesAsync(cancellationToken);
+        var result = await base.SaveChangesAsync(ct);
 
-        await DispatchDomainEventsAsync(cancellationToken);
+        await DispatchDomainEventsAsync(ct);
 
         return result;
     }
 
-    protected override void OnModelCreating(ModelBuilder builder)
-    {
-        base.OnModelCreating(builder);
-        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-    }
 
-    private async Task DispatchDomainEventsAsync(CancellationToken cancellationToken)
+    private async Task DispatchDomainEventsAsync(CancellationToken ct)
     {
-        var domainEntities = ChangeTracker.Entries()
-            .Where(e => e.Entity is Entity baseEntity && baseEntity.DomainEvents.Count != 0)
-            .Select(e => (Entity)e.Entity)
+        var domainEntities = ChangeTracker
+            .Entries<Entity>()
+            .Where(e => e.Entity.DomainEvents.Any())
+            .Select(e => e.Entity)
             .ToList();
 
         var domainEvents = domainEntities
             .SelectMany(e => e.DomainEvents)
             .ToList();
 
+        domainEntities.ForEach(e => e.ClearDomainEvents());
+
         foreach (var domainEvent in domainEvents)
         {
-            await mediator.Publish(domainEvent, cancellationToken);
+            await mediator.Publish(domainEvent, ct);
         }
+    }
 
-        foreach (var entity in domainEntities)
-        {
-            entity.ClearDomainEvents();
-        }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }

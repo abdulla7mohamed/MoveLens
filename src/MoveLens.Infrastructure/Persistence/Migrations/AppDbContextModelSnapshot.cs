@@ -652,8 +652,7 @@ namespace MoveLens.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DeviceTokens")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("DeviceTokens");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FullName")
                         .IsRequired()

@@ -38,13 +38,12 @@ public sealed class NotificationRepository(AppDbContext context) : INotification
     public async Task AddAsync(Notification notification, CancellationToken ct = default)
     {
         await context.Notifications.AddAsync(notification, ct);
-        await context.SaveChangesAsync(ct);
     }
 
     public async Task UpdateAsync(Notification notification, CancellationToken ct = default)
     {
         context.Notifications.Update(notification);
-        await context.SaveChangesAsync(ct);
+
     }
 
     public async Task MarkAllAsReadAsync(Guid userId, CancellationToken ct = default)
