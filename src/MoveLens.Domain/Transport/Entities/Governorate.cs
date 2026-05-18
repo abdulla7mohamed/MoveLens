@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Common;
+using MoveLens.Domain.Common;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Errors;
 
@@ -18,12 +18,12 @@ public sealed class Governorate : Entity
         IsActive = true;
     }
 
-    public static Result<Governorate> Create(string? name)
+    public static Result<Governorate> Create(string? name, Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(name))
             return TransportErrors.Governorate.NameRequired;
 
-        return new Governorate(Guid.NewGuid(), name.Trim());
+        return new Governorate(id ?? Guid.NewGuid(), name.Trim());
     }
 
     public Result<Updated> Update(string? name)

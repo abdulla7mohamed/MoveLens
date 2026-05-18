@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -170,8 +170,6 @@ public static class DependencyInjection
 
         services.AddScoped<IRouteWeightCalculator, RouteWeightCalculator>();
 
-          services.AddHttpClient<IMapService, GoogleMapsService>(client =>
-                client.Timeout = TimeSpan.FromSeconds(10));
         services.AddScoped<ITransportCacheService, TransportCacheService>();
         return services;
         }

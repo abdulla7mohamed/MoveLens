@@ -1,13 +1,16 @@
 ﻿using MediatR;
 using MoveLens.Application.Common.Interfaces;
+using MoveLens.Application.Features.Complaints.Dtos;
 using MoveLens.Domain.Common.Results;
-using MoveLens.Domain.Complaints.Enums;
 
 namespace MoveLens.Application.Features.Complaints.Commands.Submit;
 
 
-public sealed record SubmitComplaintCommand(
-    Guid RouteId,
-    ComplaintType Type,
-    string Description
-) : IRequest<Result<Guid>>;
+public sealed record SubmitReportCommand(
+    string ViolationKey,     
+    Guid? FromStationId,
+    Guid? ToStationId,
+    string Description,
+    string? VehicleInfo,       
+    List<string> AttachmentUrls   
+) : IRequest<Result<ReportSubmittedDto>>;

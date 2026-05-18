@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Text.Json;
+
 namespace MoveLens.API.Middlewares;
 
 public sealed class GlobalExceptionMiddleware(
@@ -34,8 +35,10 @@ public sealed class GlobalExceptionMiddleware(
             var problem = new ProblemDetails
             {
                 Title = "Error",
-                Status = 500,
-                Detail = ex.Message
+                Status = (int)statusCode,
+                Detail = env.IsDevelopment()
+                    ? ex.Message
+                    : "An unexpected error occurred."
             };
 
             await context.Response.WriteAsJsonAsync(problem, JsonOptions);

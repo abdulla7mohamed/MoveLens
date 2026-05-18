@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Transport.Enums;
+using MoveLens.Domain.Transport.Enums;
 
 namespace MoveLens.Application.Features.Transport.Dtos;
 
@@ -11,5 +11,4 @@ public sealed record TripPlanDto(
     List<TripStepDto> Steps,
     int TotalDurationMinutes,
     decimal TotalFareEgp,
-    int TotalTransfers,
-    string Polyline = "");
+    int TotalTransfers);

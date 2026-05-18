@@ -1,8 +1,6 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MoveLens.Api.Controllers;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
 using MoveLens.API.Requests.Restaurants;
@@ -28,8 +26,6 @@ namespace MoveLens.API.Controllers.Admin
                     request.Name,
                     request.Description,
                     request.PhoneNumber,
-                    request.Latitude,
-                    request.Longitude,
                     request.Address,
                     request.OpeningHours,
                     request.PhotoUrls), ct);

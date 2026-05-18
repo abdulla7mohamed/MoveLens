@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Entertainment.Abstractions;
@@ -19,13 +19,12 @@ public sealed class CreatePlaceCommandHandler(
             command.Name,
             command.Description,
             command.Category,
-            command.Latitude,
-            command.Longitude,
             command.Address,
             command.Moods,
             command.PhotoUrls);
 
-        if (result.IsError) return result.Errors;
+        if (result.IsError)
+            return result.Errors;
 
         await repo.AddAsync(result.Value, ct);
 

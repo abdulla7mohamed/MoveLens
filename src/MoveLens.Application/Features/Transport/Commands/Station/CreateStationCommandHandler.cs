@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Interfaces.Services;
 using MoveLens.Domain.Common.Results;
@@ -25,19 +25,17 @@ namespace MoveLens.Application.Features.Transport.Commands.Station
                 return TransportErrors.Station.AlreadyExists;
 
             var result = StationDomain.Create(
-                command.GovernorateId, command.Name,
-                command.Latitude, command.Longitude);
+                command.GovernorateId, command.Name);
 
             if (result.IsError) return result.Errors;
 
             await stationRepo.AddAsync(result.Value, ct);
 
-             cacheService.InvalidateAll();
+            cacheService.InvalidateAll();
 
             logger.LogInformation("Station created: {Name}", command.Name);
             return result.Value.Id;
 
         }
     }
-
 }

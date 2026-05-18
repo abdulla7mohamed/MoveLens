@@ -1,6 +1,7 @@
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Features.Users.Commands.UpdatePreferences;
 using MoveLens.Domain.Common.Results;
+using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Users.Abstraction;
 using MoveLens.Domain.Users.Enums;
 using MoveLens.Domain.Users.ValueObjects;

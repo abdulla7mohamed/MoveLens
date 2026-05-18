@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using MoveLens.Application.Features.Transport.Dtos;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Abstractions;
@@ -24,9 +24,7 @@ public sealed class GetStationsQueryHandler(
                 Id: s.Id,
                 GovernorateId: s.GovernorateId,
                 GovernorateName: gov.Name,
-                Name: s.Name,
-                Latitude: s.Latitude,
-                Longitude: s.Longitude))
+                Name: s.Name))
             .ToList();
     }
 }

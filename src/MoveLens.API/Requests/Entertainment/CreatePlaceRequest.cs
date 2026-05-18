@@ -1,5 +1,4 @@
-﻿using MoveLens.Domain.Entertainment.Enums;
-using MoveLens.Domain.Users.Enums;
+using MoveLens.Domain.Entertainment.Enums;
 
 namespace MoveLens.API.Requests.Entertainment
 {
@@ -8,8 +7,6 @@ namespace MoveLens.API.Requests.Entertainment
         string Name,
         string Description,
         PlaceCategory Category,
-        double Latitude,
-        double Longitude,
         string? Address,
         List<OutingMood> Moods,
         List<string> PhotoUrls);

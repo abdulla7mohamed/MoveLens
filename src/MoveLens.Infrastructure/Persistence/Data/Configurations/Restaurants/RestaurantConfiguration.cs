@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MoveLens.Domain.Restaurants.Entities;
 using System;
@@ -20,8 +20,6 @@ namespace MoveLens.Infrastructure.Persistence.Data.Configurations.Restaurants
             builder.Property(r => r.Name).IsRequired().HasMaxLength(200);
             builder.Property(r => r.Description).IsRequired().HasMaxLength(2000);
             builder.Property(r => r.PhoneNumber).IsRequired().HasMaxLength(20);
-            builder.Property(r => r.Latitude).IsRequired();
-            builder.Property(r => r.Longitude).IsRequired();
             builder.Property(r => r.Address).HasMaxLength(500);
             builder.Property(r => r.OpeningHours).HasMaxLength(200);
             builder.Property(r => r.AverageRating)
@@ -33,19 +31,16 @@ namespace MoveLens.Infrastructure.Persistence.Data.Configurations.Restaurants
             builder.Property(r => r.CreatedBy).HasMaxLength(100);
             builder.Property(r => r.LastModifiedBy).HasMaxLength(100);
 
-            builder.Property(r => r.PhotoUrls)
-                .HasConversion(
-                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                    v => JsonSerializer.Deserialize<List<string>>(
-                        v, (JsonSerializerOptions?)null)!)
+            builder.PrimitiveCollection(r => r.PhotoUrls)
                 .HasColumnType("nvarchar(2000)");
 
-            builder.Property(r => r.Offers)
-                .HasConversion(
-                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                    v => JsonSerializer.Deserialize<List<RestaurantOffer>>(
-                        v, (JsonSerializerOptions?)null)!)
-                .HasColumnType("nvarchar(max)");
+            builder.OwnsMany(r => r.Offers, b => b.ToJson());
+
+            builder.PrimitiveCollection(r => r.Tags)
+                .HasColumnType("nvarchar(500)");
+
+            builder.PrimitiveCollection(r => r.Facilities)
+                .HasColumnType("nvarchar(1000)");
 
             builder.HasIndex(r => r.GovernorateId);
             builder.HasIndex(r => r.AverageRating);

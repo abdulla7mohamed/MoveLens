@@ -1,13 +1,13 @@
 ﻿using FluentValidation;
 
-namespace MoveLens.Application.Features.Entertainment.Queries.GetPlacesByMood
+
+namespace MoveLens.Application.Features.Entertainment.Queries.GetPlacesByMood;
+
+public sealed class GetPlacesByMoodQueryValidator : AbstractValidator<GetPlacesByMoodQuery>
 {
-    public sealed class GetPlacesByMoodQueryValidator : AbstractValidator<GetPlacesByMoodQuery>
+    public GetPlacesByMoodQueryValidator()
     {
-        public GetPlacesByMoodQueryValidator()
-        {
-            RuleFor(x => x.GovernorateId).NotEmpty();
-            RuleFor(x => x.Mood).IsInEnum().WithMessage("Invalid mood.");
-        }
+        RuleFor(x => x.GovernorateId).NotEmpty();
+        RuleFor(x => x.Mood).IsInEnum().WithMessage("Invalid mood.");
     }
 }

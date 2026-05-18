@@ -1,8 +1,8 @@
-﻿using MoveLens.Domain.Common;
+using MoveLens.Domain.Common;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Entertainment.Errors;
-using MoveLens.Domain.Users.Enums;   // ✅ Single source of truth
+using EntertainmentMood = MoveLens.Domain.Entertainment.Enums.OutingMood;
 
 namespace MoveLens.Domain.Entertainment.Entities;
 
@@ -12,13 +12,36 @@ public sealed class Place : AuditableEntity
     public string Name { get; private set; } = default!;
     public string Description { get; private set; } = default!;
     public PlaceCategory Category { get; private set; }
-    public double Latitude { get; private set; }
-    public double Longitude { get; private set; }
     public string? Address { get; private set; }
+
+
+    public decimal EntryFeeEgp { get; private set; }
+
+    public int? DiscountPercent { get; private set; }
+
+
+    public int VisitorsCount { get; private set; }
+
+    public string AvailableDays { get; private set; } = "Available Daily";
+
+
+    public List<string> Tags { get; private set; } = [];
+
+
+    public List<string> Facilities { get; private set; } = [];
+
+
+    public string? OpeningHours { get; private set; }
+
+
+    public string? PhoneNumber { get; private set; }
+
     public double AverageRating { get; private set; }
     public int RatingCount { get; private set; }
     public bool IsActive { get; private set; }
-    public List<OutingMood> Moods { get; private set; } = [];
+
+
+    public List<EntertainmentMood> Moods { get; private set; } = [];
     public List<string> PhotoUrls { get; private set; } = [];
 
     private Place() { }
@@ -27,19 +50,36 @@ public sealed class Place : AuditableEntity
         Guid id, Guid governorateId,
         string name, string description,
         PlaceCategory category,
-        double latitude, double longitude,
         string? address,
-        List<OutingMood> moods,
-        List<string> photoUrls)
+        decimal entryFeeEgp, int? discountPercent,
+        int visitorsCount, string availableDays,
+        List<string> tags, List<string> facilities,
+        string? openingHours, string? phoneNumber,
+        List<EntertainmentMood> moods, List<string> photoUrls)
         : base(id)
     {
         GovernorateId = governorateId;
         Name = name;
         Description = description;
         Category = category;
-        Latitude = latitude;
-        Longitude = longitude;
         Address = address;
+        EntryFeeEgp = entryFeeEgp;
+        DiscountPercent = discountPercent;
+        VisitorsCount = visitorsCount;
+        AvailableDays = availableDays;
+        Tags = tags;
+        Facilities = facilities;
+        OpeningHours = openingHours;
+        PhoneNumber = phoneNumber;
+        AverageRating = 0;
+        EntryFeeEgp = entryFeeEgp;
+        DiscountPercent = discountPercent;
+        VisitorsCount = visitorsCount;
+        AvailableDays = availableDays;
+        Tags = tags;
+        Facilities = facilities;
+        OpeningHours = openingHours;
+        PhoneNumber = phoneNumber;
         AverageRating = 0;
         RatingCount = 0;
         IsActive = true;
@@ -52,11 +92,18 @@ public sealed class Place : AuditableEntity
         string? name,
         string? description,
         PlaceCategory category,
-        double latitude,
-        double longitude,
         string? address,
-        List<OutingMood> moods,
-        List<string> photoUrls)
+        List<EntertainmentMood> moods,
+        List<string> photoUrls,
+        decimal entryFeeEgp = 0m,
+        int? discountPercent = null,
+        int visitorsCount = 0,
+        string? availableDays = null,
+        List<string>? tags = null,
+        List<string>? facilities = null,
+        string? openingHours = null,
+        string? phoneNumber = null,
+        Guid? id = null)
     {
         if (governorateId == Guid.Empty)
             return PlaceErrors.InvalidGovernorate;
@@ -67,18 +114,18 @@ public sealed class Place : AuditableEntity
         if (string.IsNullOrWhiteSpace(description))
             return PlaceErrors.DescriptionRequired;
 
-        if (latitude is < -90 or > 90 || longitude is < -180 or > 180)
-            return PlaceErrors.InvalidCoordinates;
 
         if (moods.Count == 0)
             return PlaceErrors.MoodsRequired;
 
         return new Place(
-            Guid.NewGuid(), governorateId,
+            id ?? Guid.NewGuid(), governorateId,
             name.Trim(), description.Trim(),
-            category, latitude, longitude,
-            address?.Trim(),
-            moods, photoUrls);
+            category, address?.Trim(),
+            entryFeeEgp, discountPercent,
+            visitorsCount, string.IsNullOrWhiteSpace(availableDays) ? "Available Daily" : availableDays.Trim(),
+            tags ?? [], facilities ?? [], openingHours?.Trim(),
+            phoneNumber?.Trim(), moods, photoUrls);
     }
 
     public Result<Updated> AddRating(double rating)
@@ -91,6 +138,7 @@ public sealed class Place : AuditableEntity
         return Result.Updated;
     }
 
+    public void IncrementVisitors() => VisitorsCount++;
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
 }

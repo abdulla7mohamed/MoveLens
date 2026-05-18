@@ -1,10 +1,8 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
-using MoveLens.API.Controllers.Public;
 using MoveLens.API.Requests.Entertainment;
 using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
 
@@ -26,8 +24,6 @@ namespace MoveLens.API.Controllers.Admin
                     request.Name,
                     request.Description,
                     request.Category,
-                    request.Latitude,
-                    request.Longitude,
                     request.Address,
                     request.Moods,
                     request.PhotoUrls), ct);

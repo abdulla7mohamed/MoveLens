@@ -1,6 +1,5 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
@@ -37,9 +36,7 @@ namespace MoveLens.API.Controllers.Admin
             var result = await sender.Send(
                 new CreateStationCommand(
                     request.GovernorateId,
-                    request.Name,
-                    request.Latitude,
-                    request.Longitude), ct);
+                    request.Name), ct);
 
             return result.ToActionResult(id =>
                 StatusCode(201, ApiResponse<object>.SuccessResponse(

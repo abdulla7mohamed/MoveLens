@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Common;
+using MoveLens.Domain.Common;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Events;
 using MoveLens.Domain.Users.Errors;
@@ -26,7 +26,7 @@ namespace MoveLens.Domain.Users.Entities;
         }
 
 
-        public static Result<User> Create(string? fullName, string? identityId, UserPreferences? preferences)
+        public static Result<User> Create(string? fullName, string? identityId, UserPreferences? preferences, Guid? id = null)
         {
             if (string.IsNullOrWhiteSpace(fullName))
                 return Error.Validation("User.InvalidFullName", "Full name cannot be empty.");
@@ -38,7 +38,7 @@ namespace MoveLens.Domain.Users.Entities;
                 return Error.Validation("User.InvalidIdentityId", "Identity id cannot be empty.");
 
             var user = new User(
-                Guid.NewGuid(),
+                id ?? Guid.NewGuid(),
                 fullName.Trim(),
                 identityId,
                 preferences ?? UserPreferences.Default);

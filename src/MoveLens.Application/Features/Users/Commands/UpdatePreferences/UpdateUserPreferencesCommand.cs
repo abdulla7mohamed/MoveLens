@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using MoveLens.Domain.Common.Results;
+using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.Application.Features.Users.Commands.UpdatePreferences;

@@ -6,11 +6,11 @@ using MoveLens.Api.Models;
 using MoveLens.API.Requests.Entertainment;
 using MoveLens.Application.Features.Entertainment.Commands.RatePlace;
 using MoveLens.Application.Features.Entertainment.Dtos;
-using MoveLens.Application.Features.Entertainment.Queries.GetPlaceById;
+using MoveLens.Application.Features.Entertainment.Queries.GetPlaceDetail;
 using MoveLens.Application.Features.Entertainment.Queries.GetPlaces;
+using MoveLens.Application.Features.Entertainment.Queries.GetPlacesByCategory;
 using MoveLens.Application.Features.Entertainment.Queries.GetPlacesByMood;
 using MoveLens.Domain.Entertainment.Enums;
-using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.API.Controllers.Public;
 
@@ -22,22 +22,9 @@ namespace MoveLens.API.Controllers.Public;
 [Produces("application/json")]
 public sealed class EntertainmentController(ISender sender) : ControllerBase
 {
-   
-    [HttpGet("places")]
-    public async Task<IActionResult> GetPlaces(
-        [FromQuery] Guid governorateId,
-        [FromQuery] PlaceCategory? category,
-        CancellationToken ct)
-    {
-        var result = await sender.Send(
-            new GetPlacesQuery(governorateId, category), ct);
 
-        return result.ToActionResult(list =>
-            Ok(ApiResponse<List<PlaceSummaryDto>>.SuccessResponse(list)));
-    }
-
-    [HttpGet("places/mood")]
-    public async Task<IActionResult> GetPlacesByMood(
+    [HttpGet("places/by-mood")]
+    public async Task<IActionResult> GetByMood(
         [FromQuery] Guid governorateId,
         [FromQuery] OutingMood mood,
         CancellationToken ct)
@@ -45,16 +32,30 @@ public sealed class EntertainmentController(ISender sender) : ControllerBase
         var result = await sender.Send(
             new GetPlacesByMoodQuery(governorateId, mood), ct);
 
-        return result.ToActionResult(list =>
-            Ok(ApiResponse<List<PlaceSummaryDto>>.SuccessResponse(list)));
+        return result.ToActionResult(data =>
+            Ok(ApiResponse<PlacesByMoodDto>.SuccessResponse(data)));
+    }
+
+    [HttpGet("places/by-category")]
+    public async Task<IActionResult> GetByCategory(
+        [FromQuery] Guid governorateId,
+        [FromQuery] PlaceCategory? category,
+        CancellationToken ct)
+    {
+        var result = await sender.Send(
+            new GetPlacesByCategoryQuery(governorateId, category), ct);
+
+        return result.ToActionResult(data =>
+            Ok(ApiResponse<PlacesByCategoryDto>.SuccessResponse(data)));
     }
 
     [HttpGet("places/{id:guid}")]
-    public async Task<IActionResult> GetPlaceById(Guid id, CancellationToken ct)
+    public async Task<IActionResult> GetPlaceDetail(Guid id, CancellationToken ct)
     {
-        var result = await sender.Send(new GetPlaceByIdQuery(id), ct);
-        return result.ToActionResult(place =>
-            Ok(ApiResponse<PlaceDto>.SuccessResponse(place)));
+        var result = await sender.Send(new GetPlaceDetailQuery(id), ct);
+
+        return result.ToActionResult(data =>
+            Ok(ApiResponse<PlaceDetailDto>.SuccessResponse(data)));
     }
 
     [HttpPost("places/{id:guid}/rate")]
@@ -64,7 +65,8 @@ public sealed class EntertainmentController(ISender sender) : ControllerBase
         CancellationToken ct)
     {
         var result = await sender.Send(
-            new RatePlaceCommand(id, request.Rating, request.Review), ct);
+            new Application.Features.Entertainment.Commands.RatePlace
+                .RatePlaceCommand(id, request.Rating, request.Review), ct);
 
         return result.ToActionResult(_ =>
             Ok(ApiResponse<object>.SuccessResponse(

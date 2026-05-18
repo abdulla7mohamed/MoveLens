@@ -1,7 +1,6 @@
 ﻿using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Entertainment.Enums;
-using MoveLens.Domain.Users.Enums;
-using OutingMood = MoveLens.Domain.Users.Enums.OutingMood;
+using OutingMood = MoveLens.Domain.Entertainment.Enums.OutingMood;
 
 namespace MoveLens.Domain.Entertainment.Abstractions;
 

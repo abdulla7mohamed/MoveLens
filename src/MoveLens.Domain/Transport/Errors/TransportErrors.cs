@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Common.Results;
+using MoveLens.Domain.Common.Results;
 
 namespace MoveLens.Domain.Transport.Errors;
 
@@ -28,9 +28,6 @@ public static class TransportErrors
             Error.Validation("Station.NameRequired",
                 "Station name is required.");
 
-        public static Error InvalidCoordinates =>
-            Error.Validation("Station.InvalidCoordinates",
-                "Latitude must be between -90 and 90, longitude between -180 and 180.");
 
         public static Error AlreadyExists =>
             Error.Conflict("Station.AlreadyExists",
