@@ -4,7 +4,8 @@
         public sealed record RegisterUserRequest(
             string FullName,
             string Email,
-            string Password
+            string Password,
+            string? DeviceToken = null
         );
 
 }

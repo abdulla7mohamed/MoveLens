@@ -33,6 +33,8 @@ using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using MoveLens.Infrastructure.Persistence.Repositories.Favorites;
+using MoveLens.Domain.Favorites.Abstraction;
 
 namespace MoveLens.Infrastructure;
 
@@ -183,6 +185,8 @@ public static class DependencyInjection
         services.AddScoped<IComplaintRepository,ComplaintRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();    
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+
 
         return services;
     }
