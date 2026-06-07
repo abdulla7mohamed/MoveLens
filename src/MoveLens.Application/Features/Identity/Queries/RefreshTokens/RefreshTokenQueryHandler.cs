@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.JsonWebTokens;
 using MoveLens.Application.Common.Errors;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Common.Interfaces.Identity;
@@ -26,7 +27,9 @@ public sealed class RefreshTokenQueryHandler(
             return ApplicationErrors.Token.ExpiredAccessTokenInvalid;
         }
 
-        var userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+          ?? principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+          ?? principal.FindFirst("nameid")?.Value;
         if (userId is null)
         {
             logger.LogError("Token does not contain a valid userId claim");

@@ -33,7 +33,6 @@ public sealed class TokenProvider(
             new(ClaimTypes.NameIdentifier, user.UserId),
             new(JwtRegisteredClaimNames.Sub, user.UserId),
             new(JwtRegisteredClaimNames.Email, user.Email),
-            new(ClaimTypes.Email, user.Email),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
@@ -96,6 +95,8 @@ public sealed class TokenProvider(
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string expiredAccessToken)
     {
+        JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+
         var parameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
@@ -125,8 +126,9 @@ public sealed class TokenProvider(
 
             return principal;
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine("💥 Token Validation Failed: " + ex.Message);
             return null;
         }
     }
