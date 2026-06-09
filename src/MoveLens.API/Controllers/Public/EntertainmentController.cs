@@ -65,8 +65,7 @@ public sealed class EntertainmentController(ISender sender) : ControllerBase
         CancellationToken ct)
     {
         var result = await sender.Send(
-            new Application.Features.Entertainment.Commands.RatePlace
-                .RatePlaceCommand(id, request.Rating, request.Review), ct);
+            new RatePlaceCommand(id, request.Rating, request.Review), ct);
 
         return result.ToActionResult(_ =>
             Ok(ApiResponse<object>.SuccessResponse(

@@ -1,36 +1,48 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using MoveLens.Api.Extensions;
-using MoveLens.Api.Models;
-using MoveLens.API.Requests.Entertainment;
-using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
+    using MediatR;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using MoveLens.Api.Extensions;
+    using MoveLens.Api.Models;
+    using MoveLens.API.Requests.Entertainment;
+    using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
 
-namespace MoveLens.API.Controllers.Admin
-{
-    [Authorize(Roles = "Admin")]
-    [ApiController]
-    [Route("api/admin/entertainment")]
-    [Produces("application/json")]
-    public sealed class EntertainmentAdminController(ISender sender) : ControllerBase
+    namespace MoveLens.API.Controllers.Admin
     {
-        [HttpPost("places")]
-        public async Task<IActionResult> CreatePlace(
-            [FromBody] CreatePlaceRequest request, CancellationToken ct)
+        [Authorize(Roles = "Admin")]
+        [ApiController]
+        [Route("api/admin/entertainment")]
+        [Produces("application/json")]
+        public sealed class EntertainmentAdminController(ISender sender) : ControllerBase
         {
+            [HttpPost("places")]
+            public async Task<IActionResult> CreatePlace(
+                [FromBody] CreatePlaceRequest request, CancellationToken ct)
+            {
             var result = await sender.Send(
-                new CreatePlaceCommand(
+              new CreatePlaceCommand(
                     request.GovernorateId,
                     request.Name,
                     request.Description,
                     request.Category,
                     request.Address,
+
+                    request.EntryFeeEgp,
+                    request.DiscountPercent,
+
+                    request.OpeningHours,
+                    request.PhoneNumber,
+
+                    request.AvailableDays,
+
+                    request.Tags,
+                    request.Facilities,
+
                     request.Moods,
                     request.PhotoUrls), ct);
 
             return result.ToActionResult(id =>
-                StatusCode(201, ApiResponse<object>.SuccessResponse(
-                    new { id }, "Place created successfully.")));
+                    StatusCode(201, ApiResponse<object>.SuccessResponse(
+                        new { id }, "Place created successfully.")));
+            }
         }
     }
-}

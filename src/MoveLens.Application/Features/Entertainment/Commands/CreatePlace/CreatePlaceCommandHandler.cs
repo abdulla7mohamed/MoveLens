@@ -20,8 +20,22 @@ public sealed class CreatePlaceCommandHandler(
             command.Description,
             command.Category,
             command.Address,
+
             command.Moods,
-            command.PhotoUrls);
+            command.PhotoUrls,
+
+            command.EntryFeeEgp,
+            command.DiscountPercent,
+
+            0,
+
+            command.AvailableDays,
+
+            command.Tags,
+            command.Facilities,
+
+            command.OpeningHours,
+            command.PhoneNumber);
 
         if (result.IsError)
             return result.Errors;
