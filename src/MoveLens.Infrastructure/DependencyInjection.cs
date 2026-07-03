@@ -56,6 +56,7 @@ public static class DependencyInjection
             .AddSocialAuth()
             .AddTransport()
             .AddNotifications()
+            .AddAIServices(configuration)
             .BackgroundJobs(configuration);
 
         return services;
@@ -205,6 +206,25 @@ public static class DependencyInjection
             {
                 client.Timeout = TimeSpan.FromSeconds(10);
             });
+
+        return services;
+    }
+    public static IServiceCollection AddAIServices(
+      this IServiceCollection services,
+      IConfiguration configuration)
+    {
+
+        services.Configure<AiApiSettings>(configuration.GetSection(AiApiSettings.SectionName));
+
+        services.AddHttpClient("AiApiClient", client =>
+        {
+            var settings = configuration.GetSection(AiApiSettings.SectionName).Get<AiApiSettings>();
+            client.BaseAddress = new Uri(settings?.BaseUrl ?? "https://smart-transport-ai-production.up.railway.app");
+            client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+      
+        services.AddScoped<IAiService, AiService>();
 
         return services;
     }
