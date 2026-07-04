@@ -32,15 +32,6 @@ public static class SeedDataConstants
 
     public static class Places
     {
-        public static readonly (Guid Id, string Name, string Desc, PlaceCategory Cat, string Addr, List<OutingMood> Moods, List<string> Photos) EgyptianMuseum = (
-            Guid.Parse("c1c1c1c1-c1c1-c1c1-c1c1-c1c1c1c1c1c1"),
-            "The Egyptian Museum",
-            "Historic museum housing the world's largest collection of Pharaonic antiquities.",
-            PlaceCategory.Museum,
-            "Tahrir Square, Downtown Cairo",
-            [OutingMood.Family, OutingMood.Cultural],
-            ["https://images.unsplash.com/photo-1544216717-3bbf52512659"]
-        );
 
         public static readonly (Guid Id, string Name, string Desc, PlaceCategory Cat, string Addr, List<OutingMood> Moods, List<string> Photos) CairoTower = (
             Guid.Parse("c2c2c2c2-c2c2-c2c2-c2c2-c2c2c2c2c2c2"),
@@ -134,7 +125,7 @@ public static class SeedDataConstants
 
         public static readonly List<(Guid Id, string Name, string Desc, PlaceCategory Cat, string Addr, List<OutingMood> Moods, List<string> Photos)> All =
         [
-            EgyptianMuseum, CairoTower, KhanKhalili, AlAzharPark, Citadel, BaronPalace, OperaHouse, ReligiousComplex, CityStars, MoezStreet
+           CairoTower, KhanKhalili, AlAzharPark, Citadel, BaronPalace, OperaHouse, ReligiousComplex, CityStars, MoezStreet
         ];
     }
 
