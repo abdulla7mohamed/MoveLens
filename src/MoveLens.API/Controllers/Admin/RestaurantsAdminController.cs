@@ -7,6 +7,7 @@ using MoveLens.API.Requests.Restaurants;
 using MoveLens.Application.Features.Restaurants.Commands.AddOffer;
 using MoveLens.Application.Features.Restaurants.Commands.CreateRestaurant;
 using MoveLens.Application.Features.Restaurants.Commands.DeleteRestaurant;
+using MoveLens.Application.Features.Restaurants.Commands.UpdateRestaurant;
 
 namespace MoveLens.API.Controllers.Admin
 {
@@ -60,6 +61,25 @@ namespace MoveLens.API.Controllers.Admin
         public async Task<IActionResult> DeleteRestaurant(Guid id, CancellationToken ct)
         {
             var result = await sender.Send(new DeleteRestaurantCommand(id), ct);
+            return result.ToActionResult(_ => NoContent());
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> UpdateRestaurant(
+            Guid id, [FromBody] UpdateRestaurantRequest request, CancellationToken ct)
+        {
+            var result = await sender.Send(
+                new UpdateRestaurantCommand(
+                    id,
+                    request.Name,
+                    request.Description,
+                    request.PhoneNumber,
+                    request.Address,
+                    request.OpeningHours,
+                    request.PhotoUrls,
+                    request.Tags,
+                    request.Facilities), ct);
+
             return result.ToActionResult(_ => NoContent());
         }
     }

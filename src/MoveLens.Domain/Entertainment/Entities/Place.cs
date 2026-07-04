@@ -141,4 +141,45 @@ public sealed class Place : AuditableEntity
     public void IncrementVisitors() => VisitorsCount++;
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
+
+    public Result<Updated> Update(
+        string? name,
+        string? description,
+        PlaceCategory category,
+        string? address,
+        List<EntertainmentMood> moods,
+        List<string> photoUrls,
+        decimal entryFeeEgp = 0m,
+        int? discountPercent = null,
+        string? availableDays = null,
+        List<string>? tags = null,
+        List<string>? facilities = null,
+        string? openingHours = null,
+        string? phoneNumber = null)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return PlaceErrors.NameRequired;
+
+        if (string.IsNullOrWhiteSpace(description))
+            return PlaceErrors.DescriptionRequired;
+
+        if (moods.Count == 0)
+            return PlaceErrors.MoodsRequired;
+
+        Name = name.Trim();
+        Description = description.Trim();
+        Category = category;
+        Address = address?.Trim();
+        EntryFeeEgp = entryFeeEgp;
+        DiscountPercent = discountPercent;
+        AvailableDays = string.IsNullOrWhiteSpace(availableDays) ? "Available Daily" : availableDays.Trim();
+        Tags = tags ?? [];
+        Facilities = facilities ?? [];
+        OpeningHours = openingHours?.Trim();
+        PhoneNumber = phoneNumber?.Trim();
+        Moods = moods.Distinct().ToList();
+        PhotoUrls = photoUrls.Where(u => !string.IsNullOrWhiteSpace(u)).ToList();
+
+        return Result.Updated;
+    }
 }

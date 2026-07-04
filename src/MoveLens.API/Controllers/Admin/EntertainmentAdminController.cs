@@ -6,6 +6,7 @@
     using MoveLens.API.Requests.Entertainment;
     using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
 using MoveLens.Application.Features.Entertainment.Commands.DeletePlace;
+using MoveLens.Application.Features.Entertainment.Commands.UpdatePlace;
 
 namespace MoveLens.API.Controllers.Admin
     {
@@ -50,6 +51,30 @@ namespace MoveLens.API.Controllers.Admin
             public async Task<IActionResult> DeletePlace(Guid id, CancellationToken ct)
             {
                 var result = await sender.Send(new DeletePlaceCommand(id), ct);
+                return result.ToActionResult(_ => NoContent());
+            }
+
+            [HttpPut("places/{id:guid}")]
+            public async Task<IActionResult> UpdatePlace(
+                Guid id, [FromBody] UpdatePlaceRequest request, CancellationToken ct)
+            {
+                var result = await sender.Send(
+                        new UpdatePlaceCommand(
+                            id,
+                        request.Name,
+                        request.Description,
+                        request.Category,
+                        request.Address,
+                        request.EntryFeeEgp,
+                        request.DiscountPercent,
+                        request.OpeningHours,
+                        request.PhoneNumber,
+                        request.AvailableDays,
+                        request.Tags,
+                        request.Facilities,
+                        request.Moods,
+                        request.PhotoUrls), ct);
+
                 return result.ToActionResult(_ => NoContent());
             }
         }

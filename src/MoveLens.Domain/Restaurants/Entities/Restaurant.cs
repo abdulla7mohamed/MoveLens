@@ -118,6 +118,37 @@ public sealed class Restaurant : AuditableEntity
 
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
+
+    public Result<Updated> Update(
+        string? name,
+        string? description,
+        string? phoneNumber,
+        string? address,
+        string? openingHours,
+        List<string> photoUrls,
+        List<string>? tags = null,
+        List<string>? facilities = null)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return RestaurantErrors.NameRequired;
+
+        if (string.IsNullOrWhiteSpace(description))
+            return RestaurantErrors.DescriptionRequired;
+
+        if (string.IsNullOrWhiteSpace(phoneNumber))
+            return RestaurantErrors.PhoneRequired;
+
+        Name = name.Trim();
+        Description = description.Trim();
+        PhoneNumber = phoneNumber.Trim();
+        Address = address?.Trim();
+        OpeningHours = openingHours?.Trim();
+        PhotoUrls = photoUrls.Where(u => !string.IsNullOrWhiteSpace(u)).ToList();
+        Tags = tags ?? [];
+        Facilities = facilities ?? [];
+
+        return Result.Updated;
+    }
 }
 
 public sealed record RestaurantOffer(
