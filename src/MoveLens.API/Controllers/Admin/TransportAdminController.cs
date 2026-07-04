@@ -6,6 +6,7 @@ using MoveLens.Api.Models;
 using MoveLens.API.Requests.Transport;
 using MoveLens.Application.Features.Transport.Commands.Governorate;
 using MoveLens.Application.Features.Transport.Commands.Route.CreateTransportRoute;
+using MoveLens.Application.Features.Transport.Commands.Route.DeleteTransportRoute;
 using MoveLens.Application.Features.Transport.Commands.Route.UpdateRouteFare;
 using MoveLens.Application.Features.Transport.Commands.Station;
 
@@ -68,6 +69,27 @@ namespace MoveLens.API.Controllers.Admin
             Guid id, [FromBody] UpdateFareRequest request, CancellationToken ct)
         {
             var result = await sender.Send(new UpdateRouteFareCommand(id, request.NewFareEgp), ct);
+            return result.ToActionResult(_ => NoContent());
+        }
+
+        [HttpDelete("governorates/{id:guid}")]
+        public async Task<IActionResult> DeleteGovernorate(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new DeleteGovernorateCommand(id), ct);
+            return result.ToActionResult(_ => NoContent());
+        }
+
+        [HttpDelete("stations/{id:guid}")]
+        public async Task<IActionResult> DeleteStation(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new DeleteStationCommand(id), ct);
+            return result.ToActionResult(_ => NoContent());
+        }
+
+        [HttpDelete("routes/{id:guid}")]
+        public async Task<IActionResult> DeleteRoute(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new DeleteTransportRouteCommand(id), ct);
             return result.ToActionResult(_ => NoContent());
         }
     }

@@ -6,6 +6,7 @@ using MoveLens.Api.Models;
 using MoveLens.API.Requests.Restaurants;
 using MoveLens.Application.Features.Restaurants.Commands.AddOffer;
 using MoveLens.Application.Features.Restaurants.Commands.CreateRestaurant;
+using MoveLens.Application.Features.Restaurants.Commands.DeleteRestaurant;
 
 namespace MoveLens.API.Controllers.Admin
 {
@@ -53,6 +54,13 @@ namespace MoveLens.API.Controllers.Admin
             return result.ToActionResult(_ =>
                 Ok(ApiResponse<object>.SuccessResponse(
                     new { }, "Offer added successfully.")));
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteRestaurant(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new DeleteRestaurantCommand(id), ct);
+            return result.ToActionResult(_ => NoContent());
         }
     }
 }

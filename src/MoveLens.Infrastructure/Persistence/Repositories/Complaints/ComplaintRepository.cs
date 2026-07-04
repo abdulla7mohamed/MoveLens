@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using MoveLens.Domain.Complaints.Abstractions;
@@ -46,7 +46,10 @@ public sealed class ComplaintRepository(AppDbContext context) : IComplaintReposi
         context.Complaints.Update(complaint);
         await context.SaveChangesAsync(ct);
     }
+
+    public async Task DeleteAsync(Complaint complaint, CancellationToken ct = default)
+    {
+        context.Complaints.Remove(complaint);
+        await context.SaveChangesAsync(ct);
+    }
 }
-
-
-

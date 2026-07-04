@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Transport.Entities;
 
@@ -36,6 +36,12 @@ public sealed class StationRepository(AppDbContext context) : IStationRepository
     public async Task AddAsync(Station station, CancellationToken ct = default)
     {
         await context.Stations.AddAsync(station, ct);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateAsync(Station station, CancellationToken ct = default)
+    {
+        context.Stations.Update(station);
         await context.SaveChangesAsync(ct);
     }
 }

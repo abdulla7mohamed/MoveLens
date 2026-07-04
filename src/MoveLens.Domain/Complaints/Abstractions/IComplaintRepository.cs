@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Complaints.Entities;
+using MoveLens.Domain.Complaints.Entities;
 using MoveLens.Domain.Complaints.Enums;
 
 namespace MoveLens.Domain.Complaints.Abstractions;
@@ -16,4 +16,6 @@ public interface IComplaintRepository
     Task AddAsync(Complaint complaint, CancellationToken ct = default);
 
     Task UpdateAsync(Complaint complaint, CancellationToken ct = default);
+
+    Task DeleteAsync(Complaint complaint, CancellationToken ct = default);
 }

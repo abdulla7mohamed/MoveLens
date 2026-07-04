@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,9 +32,9 @@ public sealed class GovernorateRepository(AppDbContext context) : IGovernorateRe
         await context.SaveChangesAsync(ct);
     }
 
+    public async Task UpdateAsync(Governorate governorate, CancellationToken ct = default)
+    {
+        context.Governorates.Update(governorate);
+        await context.SaveChangesAsync(ct);
+    }
 }
-
-
-
-
-

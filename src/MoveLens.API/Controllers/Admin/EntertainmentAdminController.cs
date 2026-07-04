@@ -5,8 +5,9 @@
     using MoveLens.Api.Models;
     using MoveLens.API.Requests.Entertainment;
     using MoveLens.Application.Features.Entertainment.Commands.CreatePlace;
+using MoveLens.Application.Features.Entertainment.Commands.DeletePlace;
 
-    namespace MoveLens.API.Controllers.Admin
+namespace MoveLens.API.Controllers.Admin
     {
         [Authorize(Roles = "Admin")]
         [ApiController]
@@ -43,6 +44,13 @@
             return result.ToActionResult(id =>
                     StatusCode(201, ApiResponse<object>.SuccessResponse(
                         new { id }, "Place created successfully.")));
+            }
+
+            [HttpDelete("places/{id:guid}")]
+            public async Task<IActionResult> DeletePlace(Guid id, CancellationToken ct)
+            {
+                var result = await sender.Send(new DeletePlaceCommand(id), ct);
+                return result.ToActionResult(_ => NoContent());
             }
         }
     }
