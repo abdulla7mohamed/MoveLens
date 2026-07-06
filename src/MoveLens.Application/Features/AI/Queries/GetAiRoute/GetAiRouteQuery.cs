@@ -5,5 +5,5 @@ using MediatR;
 namespace MoveLens.Application.Features.AI.Queries.GetAiRoute;
 
 
-public sealed record GetAiRouteQuery(string Query)
+public sealed record GetAiRouteQuery(string From, string To)
     : IRequest<Result<AiRouteResponse>>;
