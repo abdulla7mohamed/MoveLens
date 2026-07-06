@@ -50,7 +50,7 @@ public sealed class AiController(ISender sender) : ControllerBase
         CancellationToken ct)
     {
         var result = await sender.Send(
-            new GetAiRouteQuery(request.Query), ct);
+            new GetAiRouteQuery(request.From, request.To), ct);
 
         return result.ToActionResult(data =>
             Ok(ApiResponse<AiRouteResponse>.SuccessResponse(data)));

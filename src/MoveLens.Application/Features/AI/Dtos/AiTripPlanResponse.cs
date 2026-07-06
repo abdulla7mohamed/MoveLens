@@ -10,7 +10,7 @@ public sealed record AiTripPlanRequest(
     OutingMood Mood);
 
 
-public sealed record AiRouteRequest(string Query);
+public sealed record AiRouteRequest(string From, string To);
 public sealed record AiTripPlanResponse
 {
     [JsonPropertyName("trip_name")]

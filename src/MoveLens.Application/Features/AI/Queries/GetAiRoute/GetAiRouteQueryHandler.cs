@@ -10,7 +10,7 @@ public sealed class GetAiRouteQueryHandler(IAiService aiService)
 {
     public async Task<Result<AiRouteResponse>> Handle(GetAiRouteQuery query, CancellationToken ct)
     {
-        var request = new AiRouteRequest(query.Query);
+        var request = new AiRouteRequest(query.From, query.To);
         return await aiService.GetRouteAsync(request, ct);
     }
 }
