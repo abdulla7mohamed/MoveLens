@@ -1,4 +1,3 @@
-import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -15,7 +14,6 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from .config import settings
 from .auth import require_api_key
-from .ors import geocode, get_directions
 from .llm import call_gemini
 from .validation import validate_and_sanitize, ValidationError
 from . import http_client
@@ -329,15 +327,10 @@ async def suggest(request: Request, body: RouteRequest, _: bool = Depends(requir
     frm = body.from_
     to = body.to
 
-    # attempt live routing via OpenRouteService (geocode both endpoints concurrently)
-    from_place, to_place = await asyncio.gather(geocode(frm), geocode(to))
+    # Model-only routing: no external routing engine. Gemini estimates the
+    # distance/duration/fares from its own knowledge of Cairo/Giza transit.
     route_data = None
     data_source = "estimated"
-    if from_place and to_place:
-        dirs = await get_directions(from_place, to_place)
-        if dirs:
-            route_data = dirs
-            data_source = "live"
 
     # prepare payload for Gemini
     payload = {"from": frm, "to": to, "route_data": route_data}
