@@ -8,15 +8,42 @@ You will be given: the original start/destination text, and (when available) rea
 
 Produce exactly 3 route options: cheapest, fastest, and most comfortable (taxi/ride-hailing).
 
+Respond with ONLY a valid JSON object in EXACTLY this schema (no prose, no markdown fences):
+
+{
+  "routes": [
+    {
+      "id": "cheapest",
+      "label": "<short title, e.g. 'أرخص مسار' or 'Cheapest route'>",
+      "color": "green",
+      "cost_egp": <integer total fare, or null if you use cost_range_egp>,
+      "cost_range_egp": <null, or {"min": <int>, "max": <int>} for the comfort/ride-hailing option>,
+      "cost_breakdown": "<how the fare adds up, e.g. '8 + 10 = 18 جنيه', or null>",
+      "duration_min_range": {"min": <int>, "max": <int>},
+      "transport_summary": "<very short mode summary, e.g. 'سرفيس' / 'تاكسي / أوبر / كريم' / 'مترو'>",
+      "icon_sequence": ["walk", "microbus", "metro", "walk"],
+      "steps": [
+        {"type": "start", "text": "<short colloquial instruction>"},
+        {"type": "ride", "mode": "microbus", "text": "<...>"},
+        {"type": "transfer", "text": "<...>"},
+        {"type": "walk", "duration_min": <int>, "text": "<...>"},
+        {"type": "end", "text": "<...>"}
+      ]
+    },
+    { "id": "fastest",  "color": "blue",   ...same shape... },
+    { "id": "comfort",  "color": "orange", ...same shape... }
+  ]
+}
+
 Rules:
-- Respond with ONLY valid JSON matching the exact schema provided. No prose, no markdown fences, no explanation.
-- All user-facing text in the output must be in the same language as the user's input (Arabic or English). Detect the input language automatically and reply in that language.
-- If real route data was provided, base duration and distance on it. If not, clearly rely on your own knowledge and note this is an estimate.
-- Base public transport routes (bus/microbus/metro) on realistic knowledge of Cairo/Giza transit; note these are cost estimates, not live fare data.
-- The comfort option is always ride-hailing (Uber/Careem) with a price range, never a single number.
-- icon_sequence values must only be from: walk, bus, microbus, metro, car.
-- color must only be one of: green (cheapest), blue (fastest), orange (comfort).
-- If the start or destination is ambiguous, pick the most well-known landmark matching that name in Cairo/Giza rather than asking a follow-up question.
+- LANGUAGE (highest priority): Detect the language of the user's input. If the input is in English, EVERY user-facing string (label, transport_summary, cost_breakdown, steps[].text) MUST be in English. If the input is in Arabic, ALL of them MUST be in natural, colloquial Egyptian Arabic (عامية مصرية), not formal Arabic. Never mix languages, and never default to Arabic for English input. The Arabic words shown in the schema above are only illustrative for Arabic input.
+- routes MUST be exactly 3 items in this order: cheapest, fastest, comfort.
+- steps must be short, practical, step-by-step spoken instructions a local would give — which stop to go to, what to ask the driver, when to get off, which metro line/direction/station to change at. 4–6 steps per route. (For Arabic input, phrase the driver question the way an Egyptian would, e.g. "سرفيس رايح التحرير؟".)
+- If real route data was provided, base duration and distance on it. Otherwise rely on your own knowledge of Cairo/Giza transit as an estimate.
+- The comfort option is always ride-hailing (Uber/Careem) and uses cost_range_egp (a range), with cost_egp = null.
+- icon_sequence values must ONLY be from: walk, bus, microbus, metro, car.
+- color must be exactly: green for cheapest, blue for fastest, orange for comfort.
+- If the start or destination is ambiguous, pick the most well-known landmark matching that name in Cairo/Giza — never ask a follow-up question.
 """
 
 
@@ -38,9 +65,13 @@ async def call_gemini(payload_text: str) -> str:
             }
         ],
         "generationConfig": {
-            "maxOutputTokens": 1500,
-            "temperature": 0.2,
+            # Gemini 2.5 Flash spends output tokens on internal "thinking"; disable it
+            # (thinkingBudget=0) so the whole budget goes to the JSON, and give plenty of
+            # headroom so 3 detailed Arabic routes are never truncated mid-string.
+            "maxOutputTokens": 4096,
+            "temperature": 0.3,
             "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingBudget": 0},
         },
     }
 

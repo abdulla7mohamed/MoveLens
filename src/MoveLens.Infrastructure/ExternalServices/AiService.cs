@@ -1,7 +1,6 @@
 ﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MoveLens.Application.Common.Interfaces.Services;
@@ -119,11 +118,13 @@ public sealed class AiService : IAiService
                 return Error.Failure("Ai.RouteFailed", "AI service returned an error.");
             }
 
-            var agent = await response.Content.ReadFromJsonAsync<AgentRouteResponse>(_jsonOptions, ct);
-            if (agent is null || agent.Routes is null || agent.Routes.Count == 0)
+            // Pass the agent's full 3-card response straight through; DTO JsonPropertyName
+            // attributes bind every field (color, cost_breakdown, icon_sequence, ...).
+            var result = await response.Content.ReadFromJsonAsync<AiRouteResponse>(_jsonOptions, ct);
+            if (result is null || result.Routes is null || result.Routes.Count == 0)
                 return Error.Failure("Ai.RouteEmpty", "AI response was empty.");
 
-            return MapRoute(agent);
+            return result;
         }
         catch (Exception ex)
         {
@@ -131,69 +132,4 @@ public sealed class AiService : IAiService
             return Error.Unexpected("Ai.RouteError", "Failed to contact AI service.");
         }
     }
-
-    /// <summary>
-    /// The agent returns three route cards (cheapest/fastest/comfort); the current app
-    /// contract exposes a single route, so we surface the cheapest one. The agent's per-route
-    /// cost is attached to the first "ride" step, since the step DTO has no route-level fare.
-    /// </summary>
-    private static AiRouteResponse MapRoute(AgentRouteResponse agent)
-    {
-        var route = agent.Routes.FirstOrDefault(r => r.Id == "cheapest") ?? agent.Routes[0];
-
-        decimal totalFare = route.CostEgp ?? route.CostRangeEgp?.Min ?? 0m;
-        var steps = new List<AiRouteStepDto>();
-        bool fareAssigned = false;
-
-        foreach (var s in route.Steps ?? new List<AgentStep>())
-        {
-            decimal fare = 0m;
-            if (!fareAssigned && s.Type == "ride")
-            {
-                fare = totalFare;
-                fareAssigned = true;
-            }
-
-            steps.Add(new AiRouteStepDto(
-                TransportType: s.Mode ?? s.Type ?? string.Empty,
-                RouteName: s.Text ?? string.Empty,
-                DurationMinutes: s.DurationMin ?? 0,
-                Fare: fare));
-        }
-
-        // No ride step (e.g. walk-only route): keep the fare visible on the first step.
-        if (!fareAssigned && steps.Count > 0 && totalFare > 0m)
-            steps[0] = steps[0] with { Fare = totalFare };
-
-        return new AiRouteResponse(
-            FromPlace: agent.From ?? string.Empty,
-            ToPlace: agent.To ?? string.Empty,
-            Summary: route.TransportSummary ?? string.Empty,
-            Steps: steps);
-    }
-
-    // Internal shape of the routing agent's POST /api/v1/routes/suggest response.
-    // Property names bind to the agent's snake_case JSON via _jsonOptions (SnakeCaseLower).
-    private sealed record AgentRouteResponse(
-        string? From,
-        string? To,
-        [property: JsonPropertyName("data_source")] string? DataSource,
-        List<AgentRoute>? Routes);
-
-    private sealed record AgentRoute(
-        string? Id,
-        string? Label,
-        int? CostEgp,
-        AgentRange? CostRangeEgp,
-        AgentRange? DurationMinRange,
-        string? TransportSummary,
-        List<AgentStep>? Steps);
-
-    private sealed record AgentRange(int Min, int Max);
-
-    private sealed record AgentStep(
-        string? Type,
-        string? Mode,
-        int? DurationMin,
-        string? Text);
 }
