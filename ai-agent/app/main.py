@@ -43,8 +43,9 @@ def _looks_arabic(text: str) -> bool:
 
 
 def _fallback_response(frm: str, to: str, route_data: dict | None, data_source: str) -> dict:
-    arabic = _looks_arabic(frm + to)
-    language = "ar" if arabic else "en"
+    # The service always responds in Arabic, regardless of input language,
+    # so the deterministic fallback is always Arabic too.
+    language = "ar"
 
     live_summary = None
     if isinstance(route_data, dict):
