@@ -67,13 +67,26 @@ public sealed record AiPlaceDto
 
 
 public sealed record AiRouteResponse(
-    string FromPlace,
-    string ToPlace,
-    string Summary,
+    string From,
+    string To,
+    [property: JsonPropertyName("data_source")] string DataSource,
+    List<AiRouteCardDto> Routes);
+
+public sealed record AiRouteCardDto(
+    string Id,
+    string Label,
+    string Color,
+    [property: JsonPropertyName("cost_egp")] decimal? CostEgp,
+    [property: JsonPropertyName("cost_range_egp")] AiRangeDto? CostRangeEgp,
+    [property: JsonPropertyName("cost_breakdown")] string? CostBreakdown,
+    [property: JsonPropertyName("duration_min_range")] AiRangeDto DurationMinRange,
+    [property: JsonPropertyName("transport_summary")] string TransportSummary,
+    [property: JsonPropertyName("icon_sequence")] List<string> IconSequence,
     List<AiRouteStepDto> Steps);
 
+public sealed record AiRangeDto(int Min, int Max);
+
 public sealed record AiRouteStepDto(
-    string TransportType,
-    string RouteName,
-    int DurationMinutes,
-    decimal Fare);
+    string Type,
+    string? Mode,
+    string Text);
