@@ -31,6 +31,7 @@ app.UseSwaggerUI(options =>
 
 app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRateLimiter();
 
 app.UseAuthentication();

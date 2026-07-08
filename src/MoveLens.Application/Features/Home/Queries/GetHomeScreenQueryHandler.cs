@@ -26,7 +26,7 @@ public sealed class GetHomeScreenQueryHandler(
             Title: "Movlens",
             Subtitle: "Your smart guide to Egypt",
             CtaText: "Explore Now",
-            ImageUrl: "https://cdn.movelens.app/banners/hero.jpg");
+            ImageUrl: "https://movelens.runasp.net/images/home.jpeg");
 
        
         var restaurants = await restaurantRepo.GetByGovernorateAsync(
@@ -86,13 +86,13 @@ public sealed class GetHomeScreenQueryHandler(
         var moodCards = new List<MoodCardDto>
         {
             new(OutingMood.Youthful, "Youthful", "Fun & Energetic Places for Youth",
-                "https://cdn.movelens.app/moods/youthful.jpg"),
+                "https://movelens.runasp.net/images/youthful.jpeg"),
             new(OutingMood.Family,   "Family",   "Family & Kid-Friendly Places",
-                "https://cdn.movelens.app/moods/family.jpg"),
+                "https://movelens.runasp.net/images/family.jpeg"),
             new(OutingMood.Romantic, "Romantic", "Fun & Energetic Places for Youth",
-                "https://cdn.movelens.app/moods/romantic.jpg"),
+                "https://movelens.runasp.net/images/Romantic.jpeg"),
             new(OutingMood.Calm,     "Calm",     "Peaceful & Relaxing Places",
-                "https://cdn.movelens.app/moods/calm.jpg"),
+                "https://movelens.runasp.net/images/calm.jpeg"),
         };
 
         return new HomeScreenDto(
