@@ -54,6 +54,14 @@ namespace MoveLens.API.Controllers.Admin
                 return result.ToActionResult(_ => NoContent());
             }
 
+            [HttpGet("places/{id:guid}/edit")]
+            public async Task<IActionResult> GetPlaceForEdit(Guid id, CancellationToken ct)
+            {
+                var result = await sender.Send(new MoveLens.Application.Features.Entertainment.Queries.GetPlaceForEdit.GetPlaceForEditQuery(id), ct);
+                return result.ToActionResult(dto =>
+                    Ok(ApiResponse<MoveLens.Application.Features.Entertainment.Dtos.UpdatePlaceDto>.SuccessResponse(dto)));
+            }
+
             [HttpPut("places/{id:guid}")]
             public async Task<IActionResult> UpdatePlace(
                 Guid id, [FromBody] UpdatePlaceRequest request, CancellationToken ct)

@@ -13,5 +13,4 @@
     <Project Path="Tests/MoveLens.Application.UnitTests/MoveLens.Application.UnitTests.csproj" />
     <Project Path="Tests/MoveLens.UnitTests/MoveLens.Domain.UnitTests.csproj" />
   </Folder>
-  <Folder Name="/wwwroot/" />
 </Solution>

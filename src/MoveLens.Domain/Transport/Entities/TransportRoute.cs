@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Common;
+using MoveLens.Domain.Common;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Transport.Enums;
 using MoveLens.Domain.Transport.Errors;
@@ -75,6 +75,31 @@ public sealed class TransportRoute : AuditableEntity
             durationMinutes,
             officialFareEgp,
             waitingTimeMinutes);
+    }
+
+    public Result<Updated> Update(
+        MoveLens.Domain.Transport.Enums.TransportType transportType,
+        string? name,
+        int durationMinutes,
+        decimal officialFareEgp,
+        int waitingTimeMinutes)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return TransportErrors.Route.NameRequired;
+
+        if (durationMinutes <= 0)
+            return TransportErrors.Route.InvalidDuration;
+
+        if (officialFareEgp < 0)
+            return TransportErrors.Route.InvalidFare;
+
+        TransportType = transportType;
+        Name = name.Trim();
+        DurationMinutes = durationMinutes;
+        OfficialFareEgp = officialFareEgp;
+        WaitingTimeMinutes = waitingTimeMinutes;
+
+        return Result.Updated;
     }
 
     public Result<Updated> UpdateFare(decimal newFare)

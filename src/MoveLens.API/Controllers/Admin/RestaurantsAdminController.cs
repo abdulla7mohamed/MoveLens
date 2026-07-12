@@ -64,6 +64,14 @@ namespace MoveLens.API.Controllers.Admin
             return result.ToActionResult(_ => NoContent());
         }
 
+        [HttpGet("{id:guid}/edit")]
+        public async Task<IActionResult> GetRestaurantForEdit(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new MoveLens.Application.Features.Restaurants.Queries.GetRestaurantForEdit.GetRestaurantForEditQuery(id), ct);
+            return result.ToActionResult(dto =>
+                Ok(ApiResponse<MoveLens.Application.Features.Restaurants.Dtos.UpdateRestaurantDto>.SuccessResponse(dto)));
+        }
+
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateRestaurant(
             Guid id, [FromBody] UpdateRestaurantRequest request, CancellationToken ct)

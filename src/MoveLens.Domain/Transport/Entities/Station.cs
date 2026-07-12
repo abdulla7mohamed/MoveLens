@@ -39,6 +39,15 @@ public sealed class Station : AuditableEntity
         return new Station(id ?? Guid.NewGuid(), governorateId, name.Trim());
     }
 
+    public Result<Updated> Update(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return TransportErrors.Station.NameRequired;
+
+        Name = name.Trim();
+        return Result.Updated;
+    }
+
     public void UpdatePopularity(int score) => PopularityScore = score;
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
