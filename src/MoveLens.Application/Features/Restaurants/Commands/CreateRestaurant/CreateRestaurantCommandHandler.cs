@@ -1,12 +1,8 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using MoveLens.Domain.Common.Results;
 using MoveLens.Domain.Restaurants.Abstractions;
 using MoveLens.Domain.Restaurants.Entities;
-
-// ══════════════════════════════════════════════════════════════════════════════
-// POST /api/admin/restaurants  (Admin)
-// ══════════════════════════════════════════════════════════════════════════════
 
 namespace MoveLens.Application.Features.Restaurants.Commands.CreateRestaurant;
 
@@ -23,8 +19,6 @@ public sealed class CreateRestaurantCommandHandler(
             command.Name,
             command.Description,
             command.PhoneNumber,
-            command.Latitude,
-            command.Longitude,
             command.Address,
             command.OpeningHours,
             command.PhotoUrls);

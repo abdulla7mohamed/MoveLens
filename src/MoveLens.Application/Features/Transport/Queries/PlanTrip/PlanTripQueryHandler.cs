@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using MoveLens.Application.Common.Interfaces;
 using MoveLens.Application.Common.Interfaces.Services;
@@ -15,7 +15,6 @@ namespace MoveLens.Application.Features.Transport.Queries.PlanTrip;
 public sealed class PlanTripQueryHandler(
     ITransportCacheService cacheService,
     IRouteWeightCalculator weightCalculator,
-    IMapService mapService,
     ILogger<PlanTripQueryHandler> logger)
     : IRequestHandler<PlanTripQuery, Result<TripPlanDto>>
 {
@@ -58,12 +57,7 @@ public sealed class PlanTripQueryHandler(
         var path = ReconstructPath(query.ToStationId, prev, prevEdge);
 
         // 7️⃣ Build response steps
-        var (steps, totalFare, staticDuration) = BuildSteps(path, stations);
-
-        // 8️⃣ Try Google Maps for live duration + polyline
-        var mapInfo = await TryGetMapInfoAsync(fromStation, toStation, ct);
-        int totalMinutes = mapInfo?.DurationSeconds / 60 ?? staticDuration;
-        string polyline = mapInfo?.Polyline ?? string.Empty;
+        var (steps, totalFare, totalMinutes) = BuildSteps(path, stations);
 
         return new TripPlanDto(
             FromStationId: fromStation.Id,
@@ -74,8 +68,7 @@ public sealed class PlanTripQueryHandler(
             Steps: steps,
             TotalDurationMinutes: totalMinutes,
             TotalFareEgp: totalFare,
-            TotalTransfers: steps.Count - 1,
-            Polyline: polyline);
+            TotalTransfers: steps.Count - 1);
     }
 
     // ── Graph Builder ─────────────────────────────────────────────────────────
@@ -84,13 +77,11 @@ public sealed class PlanTripQueryHandler(
         IReadOnlyList<TransportRoute> routes,
         RoutePreference preference)
     {
-        // Pre-size to avoid reallocations — most stations have ~4 outgoing edges
         var graph = new Dictionary<Guid, List<Edge>>(routes.Count * 2);
         var prevTypeFrom = new Dictionary<Guid, TransportType>(routes.Count);
 
         foreach (var route in routes)
         {
-            // GetOrAdd pattern — single lookup instead of ContainsKey + indexer
             if (!graph.TryGetValue(route.FromStationId, out var edges))
             {
                 edges = new List<Edge>(4);
@@ -100,7 +91,6 @@ public sealed class PlanTripQueryHandler(
             if (!graph.ContainsKey(route.ToStationId))
                 graph[route.ToStationId] = new List<Edge>(4);
 
-            // Pass previous transport type for accurate transfer detection
             prevTypeFrom.TryGetValue(route.FromStationId, out var prevType);
             var weight = weightCalculator.Calculate(route, preference, prevType);
 
@@ -122,10 +112,7 @@ public sealed class PlanTripQueryHandler(
         var dist = new Dictionary<Guid, double>(graph.Count);
         var prev = new Dictionary<Guid, Guid>(graph.Count);
         var prevEdge = new Dictionary<Guid, TransportRoute>(graph.Count);
-
-        // ✅ visited HashSet — prevents re-processing already-settled nodes
         var visited = new HashSet<Guid>(graph.Count);
-
         var pq = new PriorityQueue<Guid, double>();
 
         foreach (var node in graph.Keys)
@@ -138,11 +125,9 @@ public sealed class PlanTripQueryHandler(
         {
             var current = pq.Dequeue();
 
-            // ✅ Early exit — destination is settled, no need to explore further
             if (current == destinationId)
                 break;
 
-            // ✅ Skip stale entries — node already processed with a better path
             if (!visited.Add(current))
                 continue;
 
@@ -153,13 +138,11 @@ public sealed class PlanTripQueryHandler(
 
             foreach (var edge in neighbors)
             {
-                // Skip already-settled neighbors
                 if (visited.Contains(edge.To))
                     continue;
 
                 var newCost = currentCost + edge.Weight;
 
-                // ✅ Only enqueue when we found a strictly better path
                 if (newCost < dist.GetValueOrDefault(edge.To, double.MaxValue))
                 {
                     dist[edge.To] = newCost;
@@ -195,18 +178,18 @@ public sealed class PlanTripQueryHandler(
 
     // ── Build Steps ───────────────────────────────────────────────────────────
 
-    private static (List<TripStepDto> Steps, decimal TotalFare, int StaticDuration)
+    private static (List<TripStepDto> Steps, decimal TotalFare, int TotalDuration)
         BuildSteps(List<TransportRoute> path, Dictionary<Guid, Station> stations)
     {
         var steps = new List<TripStepDto>(path.Count);
         decimal totalFare = 0;
-        int staticDuration = 0;
+        int totalDuration = 0;
 
         for (int i = 0; i < path.Count; i++)
         {
             var route = path[i];
             totalFare += route.OfficialFareEgp;
-            staticDuration += route.DurationMinutes + route.WaitingTimeMinutes;
+            totalDuration += route.DurationMinutes + route.WaitingTimeMinutes;
 
             stations.TryGetValue(route.FromStationId, out var boarding);
             stations.TryGetValue(route.ToStationId, out var dropOff);
@@ -223,35 +206,7 @@ public sealed class PlanTripQueryHandler(
                 FareEgp: route.OfficialFareEgp));
         }
 
-        return (steps, totalFare, staticDuration);
-    }
-
-    // ── Google Maps Fallback ──────────────────────────────────────────────────
-
-    private async Task<MapRouteInfo?> TryGetMapInfoAsync(
-        Station from, Station to, CancellationToken ct)
-    {
-        try
-        {
-            return await mapService.GetRouteInfoAsync(
-                from.Latitude, from.Longitude,
-                to.Latitude, to.Longitude,
-                ct);
-        }
-        catch (OperationCanceledException)
-        {
-            logger.LogWarning(
-                "Google Maps request cancelled for {From}→{To}.",
-                from.Name, to.Name);
-            return null;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex,
-                "Google Maps failed for {From}→{To}. Falling back to static duration.",
-                from.Name, to.Name);
-            return null;
-        }
+        return (steps, totalFare, totalDuration);
     }
 
     private sealed record Edge(Guid To, double Weight, TransportRoute Route);

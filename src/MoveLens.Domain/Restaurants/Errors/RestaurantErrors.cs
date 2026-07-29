@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Common.Results;
+using MoveLens.Domain.Common.Results;
 
 namespace MoveLens.Domain.Restaurants.Errors;
 
@@ -16,9 +16,6 @@ public static class RestaurantErrors
     public static Error PhoneRequired =>
         Error.Validation("Restaurant.PhoneRequired", "Phone number is required.");
 
-    public static Error InvalidCoordinates =>
-        Error.Validation("Restaurant.InvalidCoordinates",
-            "Latitude must be between -90 and 90, longitude between -180 and 180.");
 
     public static Error OfferTitleRequired =>
         Error.Validation("Restaurant.OfferTitleRequired", "Offer title is required.");

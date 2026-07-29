@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -52,9 +52,10 @@ public sealed class NotificationRepository(AppDbContext context) : INotification
             .Where(n => n.UserId == userId && !n.IsRead)
             .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true), ct);
     }
+
+    public async Task DeleteAsync(Notification notification, CancellationToken ct = default)
+    {
+        context.Notifications.Remove(notification);
+        await context.SaveChangesAsync(ct);
+    }
 }
-
-
-
-
-

@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +33,8 @@ using MoveLens.Infrastructure.Settings;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using MoveLens.Infrastructure.Persistence.Repositories.Favorites;
+using MoveLens.Domain.Favorites.Abstraction;
 
 namespace MoveLens.Infrastructure;
 
@@ -54,6 +56,7 @@ public static class DependencyInjection
             .AddSocialAuth()
             .AddTransport()
             .AddNotifications()
+            .AddAIServices(configuration)
             .BackgroundJobs(configuration);
 
         return services;
@@ -170,8 +173,6 @@ public static class DependencyInjection
 
         services.AddScoped<IRouteWeightCalculator, RouteWeightCalculator>();
 
-          services.AddHttpClient<IMapService, GoogleMapsService>(client =>
-                client.Timeout = TimeSpan.FromSeconds(10));
         services.AddScoped<ITransportCacheService, TransportCacheService>();
         return services;
         }
@@ -185,6 +186,8 @@ public static class DependencyInjection
         services.AddScoped<IComplaintRepository,ComplaintRepository>();
         services.AddScoped<IPlaceRepository, PlaceRepository>();
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();    
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+
 
         return services;
     }
@@ -203,6 +206,25 @@ public static class DependencyInjection
             {
                 client.Timeout = TimeSpan.FromSeconds(10);
             });
+
+        return services;
+    }
+    public static IServiceCollection AddAIServices(
+      this IServiceCollection services,
+      IConfiguration configuration)
+    {
+
+        services.Configure<AiApiSettings>(configuration.GetSection(AiApiSettings.SectionName));
+
+        services.AddHttpClient("AiApiClient", client =>
+        {
+            var settings = configuration.GetSection(AiApiSettings.SectionName).Get<AiApiSettings>();
+            client.BaseAddress = new Uri(settings?.BaseUrl ?? "https://smart-transport-ai-production.up.railway.app");
+            client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+      
+        services.AddScoped<IAiService, AiService>();
 
         return services;
     }

@@ -2,7 +2,6 @@
 using MoveLens.Domain.Entertainment.Abstractions;
 using MoveLens.Domain.Entertainment.Entities;
 using MoveLens.Domain.Entertainment.Enums;
-using MoveLens.Domain.Users.Enums;
 
 namespace MoveLens.Infrastructure.Persistence.Repositories.Entertainment;
 

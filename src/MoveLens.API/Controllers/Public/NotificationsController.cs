@@ -1,8 +1,9 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
+using MoveLens.Application.Features.Notifications.Commands.DeleteNotification;
 using MoveLens.Application.Features.Notifications.Commands.MarkAsRead;
 using MoveLens.Application.Features.Notifications.Commands.ReadAll;
 using MoveLens.Application.Features.Notifications.Dtos;
@@ -43,6 +44,13 @@ public sealed class NotificationsController(ISender sender) : ControllerBase
     public async Task<IActionResult> MarkAllAsRead(CancellationToken ct)
     {
         var result = await sender.Send(new MarkAllAsReadCommand(), ct);
+        return result.ToActionResult(_ => NoContent());
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteNotification(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send( new DeleteNotificationCommand(id), ct);
         return result.ToActionResult(_ => NoContent());
     }
 }

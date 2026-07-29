@@ -7,6 +7,7 @@ using MoveLens.Application.Common.Interfaces;
 using MoveLens.Domain.Common;
 using MoveLens.Domain.Complaints.Entities;
 using MoveLens.Domain.Entertainment.Entities;
+using MoveLens.Domain.Favorites.Entities;
 using MoveLens.Domain.Identity;
 using MoveLens.Domain.Notifications.Entities;
 using MoveLens.Domain.Restaurants.Entities;
@@ -30,6 +31,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IMediat
     public DbSet<RestaurantRating> RestaurantRatings => Set<RestaurantRating>();
     public DbSet<Notification> Notifications => Set<Notification>();
 
+    public DbSet<Favorite> Favorites => Set<Favorite>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {

@@ -26,12 +26,12 @@ await app.InitializeDatabaseAsync();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "MoveLens API v1");
-    options.RoutePrefix = ""; 
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "MoveLens API v1"); 
 });
 
 app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRateLimiter();
 
 app.UseAuthentication();

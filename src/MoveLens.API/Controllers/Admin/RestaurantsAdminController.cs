@@ -1,13 +1,13 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MoveLens.Api.Controllers;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
 using MoveLens.API.Requests.Restaurants;
 using MoveLens.Application.Features.Restaurants.Commands.AddOffer;
 using MoveLens.Application.Features.Restaurants.Commands.CreateRestaurant;
+using MoveLens.Application.Features.Restaurants.Commands.DeleteRestaurant;
+using MoveLens.Application.Features.Restaurants.Commands.UpdateRestaurant;
 
 namespace MoveLens.API.Controllers.Admin
 {
@@ -28,8 +28,6 @@ namespace MoveLens.API.Controllers.Admin
                     request.Name,
                     request.Description,
                     request.PhoneNumber,
-                    request.Latitude,
-                    request.Longitude,
                     request.Address,
                     request.OpeningHours,
                     request.PhotoUrls), ct);
@@ -57,6 +55,40 @@ namespace MoveLens.API.Controllers.Admin
             return result.ToActionResult(_ =>
                 Ok(ApiResponse<object>.SuccessResponse(
                     new { }, "Offer added successfully.")));
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteRestaurant(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new DeleteRestaurantCommand(id), ct);
+            return result.ToActionResult(_ => NoContent());
+        }
+
+        [HttpGet("{id:guid}/edit")]
+        public async Task<IActionResult> GetRestaurantForEdit(Guid id, CancellationToken ct)
+        {
+            var result = await sender.Send(new MoveLens.Application.Features.Restaurants.Queries.GetRestaurantForEdit.GetRestaurantForEditQuery(id), ct);
+            return result.ToActionResult(dto =>
+                Ok(ApiResponse<MoveLens.Application.Features.Restaurants.Dtos.UpdateRestaurantDto>.SuccessResponse(dto)));
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> UpdateRestaurant(
+            Guid id, [FromBody] UpdateRestaurantRequest request, CancellationToken ct)
+        {
+            var result = await sender.Send(
+                new UpdateRestaurantCommand(
+                    id,
+                    request.Name,
+                    request.Description,
+                    request.PhoneNumber,
+                    request.Address,
+                    request.OpeningHours,
+                    request.PhotoUrls,
+                    request.Tags,
+                    request.Facilities), ct);
+
+            return result.ToActionResult(_ => NoContent());
         }
     }
 }

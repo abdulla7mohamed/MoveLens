@@ -14,7 +14,7 @@ public sealed class SendNotificationCommandHandler(
 {
     public async Task<Result<Guid>> Handle(
         SendNotificationCommand command, CancellationToken ct)
-    {
+    { 
         var result = Notification.Create(
             command.UserId, command.Type,
             command.Title, command.Body,

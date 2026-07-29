@@ -1,4 +1,4 @@
-﻿using MoveLens.Domain.Notifications.Entities;
+using MoveLens.Domain.Notifications.Entities;
 using MoveLens.Domain.Notifications.Enums;
 
 namespace MoveLens.Domain.Notifications.Abstractions;
@@ -15,4 +15,6 @@ public interface INotificationRepository
     Task AddAsync(Notification notification, CancellationToken ct = default);
     Task UpdateAsync(Notification notification, CancellationToken ct = default);
     Task MarkAllAsReadAsync(Guid userId, CancellationToken ct = default);
+
+    Task DeleteAsync(Notification notification, CancellationToken ct = default);
 }

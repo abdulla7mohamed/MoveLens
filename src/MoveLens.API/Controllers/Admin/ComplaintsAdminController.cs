@@ -1,9 +1,10 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MoveLens.Api.Extensions;
 using MoveLens.Api.Models;
 using MoveLens.API.Requests.Complaints;
+using MoveLens.Application.Features.Complaints.Commands.DeleteComplaint;
 using MoveLens.Application.Features.Complaints.Commands.Submit;
 using MoveLens.Application.Features.Complaints.Commands.UpdateStatus;
 using MoveLens.Application.Features.Complaints.Dtos;
@@ -40,6 +41,13 @@ public sealed class ComplaintsAdminController(ISender sender) : ControllerBase
         var result = await sender.Send(
             new UpdateComplaintStatusCommand(id, request.NewStatus, request.AdminNote), ct);
 
+        return result.ToActionResult(_ => NoContent());
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new DeleteComplaintCommand(id), ct);
         return result.ToActionResult(_ => NoContent());
     }
 }

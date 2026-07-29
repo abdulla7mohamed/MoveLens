@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MoveLens.Domain.Complaints.Entities;
 using MoveLens.Domain.Entertainment.Entities;
+using MoveLens.Domain.Favorites.Entities;
 using MoveLens.Domain.Identity;
 using MoveLens.Domain.Notifications.Entities;
 using MoveLens.Domain.Restaurants.Entities;
@@ -22,6 +23,7 @@ namespace MoveLens.Application.Common.Interfaces
         public DbSet<Restaurant> Restaurants { get; }    
         public DbSet<RestaurantRating> RestaurantRatings { get; }
         public DbSet<Notification> Notifications { get; }
+        public DbSet<Favorite> Favorites { get; }
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

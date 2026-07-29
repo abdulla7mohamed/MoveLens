@@ -13,3 +13,28 @@ public sealed record ComplaintDto(
     string Description,
     string? AdminNote,
     DateTimeOffset CreatedAtUtc);
+
+
+
+public sealed record ViolationTypeDto(
+    string ViolationKey, 
+    string Title,        
+    string Description); 
+
+public sealed record ReportDetailsDto(
+    string FromLabel,          
+    string ToLabel,            
+    string ViolationTitle,     
+    string DescriptionHint,    
+    bool CanAttachAudio,
+    bool CanAttachVideo,
+    bool CanAttachPhoto,
+    string VehicleInfoLabel);  
+
+
+public sealed record ReportSubmittedDto(
+    bool Success,
+    string ConfirmationTitle,  
+    string ConfirmationBody,   
+    string ViewCasesLabel,     
+    Guid ComplaintId);

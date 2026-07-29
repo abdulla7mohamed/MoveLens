@@ -34,6 +34,8 @@ namespace MoveLens.Application.Features.Identity.Commands.SocialLogin
             if (appUserResult.IsError)
                 return appUserResult.Errors;
 
+            await context.SaveChangesAsync();
+
             var domainUser = await userRepository.FindByIdentityIdAsync(
                 appUserResult.Value.UserId, ct);
             if (domainUser is not null && !domainUser.IsActive)

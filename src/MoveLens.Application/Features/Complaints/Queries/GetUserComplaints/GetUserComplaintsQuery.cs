@@ -9,4 +9,3 @@ using MoveLens.Domain.Complaints.Enums;
 namespace MoveLens.Application.Features.Complaints.Queries.GetUserComplaints;
 
 public sealed record GetUserComplaintsQuery : IRequest<Result<List<ComplaintDto>>>;
-

@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Users.Entities;
-using MoveLens.Domain.Users.Enums;
 using MoveLens.Domain.Users.ValueObjects;
 using System.Text.Json;
 
