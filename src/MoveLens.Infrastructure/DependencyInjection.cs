@@ -61,18 +61,25 @@ public static class DependencyInjection
 
         return services;
     }
-    private static IServiceCollection BackgroundJobs(this IServiceCollection services, IConfiguration configuration)
+    private static IServiceCollection BackgroundJobs(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-        services.AddHangfire(config => config
-        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-        .UseSimpleAssemblyNameTypeSerializer()
-        .UseRecommendedSerializerSettings()
-        .UseSqlServerStorage(connectionString));
+        var connectionString =
+            configuration.GetConnectionString("DefaultConnection");
 
-        services.AddHangfireServer();   
+        services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseSqlServerStorage(connectionString));
+
+        // Temporarily disabled to stop background polling.
+        // services.AddHangfireServer();
+
         return services;
     }
+
     private static IServiceCollection AddSettings(
         this IServiceCollection services,
         IConfiguration configuration)
