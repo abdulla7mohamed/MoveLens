@@ -2,6 +2,8 @@
 using Microsoft.OpenApi.Models;
 using MoveLens.Api.Services;
 using MoveLens.Application.Common.Interfaces.Identity;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using System.Threading.RateLimiting;
 
 namespace MoveLens.Api;
@@ -26,7 +28,7 @@ public static class DependencyInjection
         {
             options.AddFixedWindowLimiter("auth", limiter =>
             {
-                limiter.PermitLimit = 5;
+                limiter.PermitLimit = 3000;
                 limiter.Window = TimeSpan.FromMinutes(1);
                 limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
                 limiter.QueueLimit = 0;
@@ -39,7 +41,7 @@ public static class DependencyInjection
 
         return services;
     }
-
+ 
     private static void AddSwaggerWithJwt(this IServiceCollection services)
     {
         services.AddSwaggerGen(options =>

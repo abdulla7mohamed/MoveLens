@@ -1,7 +1,10 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
     <File Path=".github/workflows/CI.yml" />
     <File Path=".gitignore" />
+    <File Path="LoadTesting/run-load-test.ps1" />
+    <File Path="LoadTesting/test.js" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/MoveLens.API/MoveLens.API.csproj" />

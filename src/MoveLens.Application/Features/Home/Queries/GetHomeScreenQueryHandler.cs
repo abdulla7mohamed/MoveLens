@@ -1,3 +1,4 @@
+
 using MediatR;
 using MoveLens.Application.Common.Interfaces.Identity;
 using MoveLens.Application.Features.Entertainment.Dtos;
@@ -8,6 +9,7 @@ using MoveLens.Domain.Entertainment.Enums;
 using MoveLens.Domain.Restaurants.Abstractions;
 using MoveLens.Domain.Transport.Abstractions;
 using MoveLens.Domain.Users.Abstraction;
+using System.Diagnostics;
 
 namespace MoveLens.Application.Features.Home.Queries;
 
@@ -19,8 +21,43 @@ public sealed class GetHomeScreenQueryHandler(
     IUser currentUser)
     : IRequestHandler<GetHomeScreenQuery, Result<HomeScreenDto>>
 {
+    private static readonly ActivitySource ActivitySource =
+        new("MoveLens.Application");
+
+    // ==========================================
+    // OpenTelemetry Tracing Helper
+    // ==========================================
+
+    private static async Task<T> TraceRepositoryAsync<T>(
+        string operationName,
+        Func<Task<T>> operation)
+    {
+        using var activity = ActivitySource.StartActivity(
+            operationName,
+            ActivityKind.Internal);
+
+        activity?.SetTag("movelens.layer", "Repository");
+
+        try
+        {
+            return await operation();
+        }
+        catch (Exception ex)
+        {
+            activity?.SetStatus(ActivityStatusCode.Error);
+            activity?.SetTag("error.type", ex.GetType().FullName);
+
+            throw;
+        }
+    }
+
+    // ==========================================
+    // Home Screen Handler
+    // ==========================================
+
     public async Task<Result<HomeScreenDto>> Handle(
-        GetHomeScreenQuery query, CancellationToken ct)
+        GetHomeScreenQuery query,
+        CancellationToken ct)
     {
         var banner = new HeroBannerDto(
             Title: "Movlens",
@@ -28,9 +65,13 @@ public sealed class GetHomeScreenQueryHandler(
             CtaText: "Explore Now",
             ImageUrl: "https://movelens.runasp.net/images/home.jpeg");
 
-       
-        var restaurants = await restaurantRepo.GetByGovernorateAsync(
-            query.GovernorateId, ct);
+        // STEP 1: Restaurant Repository
+
+        var restaurants = await TraceRepositoryAsync(
+            "RestaurantRepository.GetByGovernorateAsync",
+            () => restaurantRepo.GetByGovernorateAsync(
+                query.GovernorateId,
+                ct));
 
         var now = DateTime.UtcNow;
 
@@ -57,20 +98,47 @@ public sealed class GetHomeScreenQueryHandler(
                     RatingCount: r.RatingCount,
                     DiscountPercent: (int?)activeOffer?.DiscountPercent,
                     HasActiveOffers: activeOffer is not null,
-                    StatusLabel: isOpen ? "Open Now · Restaurant" : "Closed Now · Restaurant");
+                    StatusLabel: isOpen
+                        ? "Open Now · Restaurant"
+                        : "Closed Now · Restaurant");
             })
             .ToList();
 
+        // STEP 2: User Repository
+
         var user = string.IsNullOrWhiteSpace(currentUser.Id)
             ? null
-            : await userRepo.FindByIdentityIdAsync(currentUser.Id, ct);
+            : await TraceRepositoryAsync(
+                "UserRepository.FindByIdentityIdAsync",
+                () => userRepo.FindByIdentityIdAsync(
+                    currentUser.Id,
+                    ct));
 
-        var userMoods = user?.Preferences.PreferredMoods ?? [OutingMood.Family];
+        var userMoods =
+            user?.Preferences.PreferredMoods ?? [OutingMood.Family];
+
         var firstMood = userMoods.FirstOrDefault();
 
-        var moodPlaces = await placeRepo.GetByMoodAsync(query.GovernorateId, firstMood, ct);
-        var topPlace = moodPlaces.OrderByDescending(p => p.AverageRating).FirstOrDefault();
-        var governorate = await governorateRepo.GetByIdAsync(query.GovernorateId, ct);
+        // STEP 3: Place Repository
+
+        var moodPlaces = await TraceRepositoryAsync(
+            "PlaceRepository.GetByMoodAsync",
+            () => placeRepo.GetByMoodAsync(
+                query.GovernorateId,
+                firstMood,
+                ct));
+
+        var topPlace = moodPlaces
+            .OrderByDescending(p => p.AverageRating)
+            .FirstOrDefault();
+
+        // STEP 4: Governorate Repository
+
+        var governorate = await TraceRepositoryAsync(
+            "GovernorateRepository.GetByIdAsync",
+            () => governorateRepo.GetByIdAsync(
+                query.GovernorateId,
+                ct));
 
         TripOfDaySummaryDto? suggestedTrip = topPlace is not null
             ? new TripOfDaySummaryDto(
@@ -82,16 +150,32 @@ public sealed class GetHomeScreenQueryHandler(
                 MoodLabel: firstMood.ToString())
             : null;
 
-     
+        // STEP 5: Build Mood Cards
+
         var moodCards = new List<MoodCardDto>
         {
-            new(OutingMood.Youthful, "Youthful", "Fun & Energetic Places for Youth",
+            new(
+                OutingMood.Youthful,
+                "Youthful",
+                "Fun & Energetic Places for Youth",
                 "https://movelens.runasp.net/images/youthful.jpeg"),
-            new(OutingMood.Family,   "Family",   "Family & Kid-Friendly Places",
+
+            new(
+                OutingMood.Family,
+                "Family",
+                "Family & Kid-Friendly Places",
                 "https://movelens.runasp.net/images/family.jpeg"),
-            new(OutingMood.Romantic, "Romantic", "Fun & Energetic Places for Youth",
+
+            new(
+                OutingMood.Romantic,
+                "Romantic",
+                "Fun & Energetic Places for Youth",
                 "https://movelens.runasp.net/images/Romantic.jpeg"),
-            new(OutingMood.Calm,     "Calm",     "Peaceful & Relaxing Places",
+
+            new(
+                OutingMood.Calm,
+                "Calm",
+                "Peaceful & Relaxing Places",
                 "https://movelens.runasp.net/images/calm.jpeg"),
         };
 
@@ -102,17 +186,21 @@ public sealed class GetHomeScreenQueryHandler(
             ExploreByMood: moodCards);
     }
 
-  
+    // ==========================================
+    // Helper Methods
+    // ==========================================
 
     private static bool IsOpenNow(string? openingHours)
     {
-        if (string.IsNullOrWhiteSpace(openingHours)) return true;
+        if (string.IsNullOrWhiteSpace(openingHours))
+            return true;
 
         try
         {
-            // Parse "12:00 PM - 11:00 PM" format
             var parts = openingHours.Split('-');
-            if (parts.Length != 2) return true;
+
+            if (parts.Length != 2)
+                return true;
 
             var open = DateTime.Parse(parts[0].Trim());
             var close = DateTime.Parse(parts[1].Trim());

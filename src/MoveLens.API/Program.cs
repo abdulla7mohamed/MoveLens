@@ -1,27 +1,27 @@
 using Hangfire;
 using MoveLens.Api;
 using MoveLens.API.Middlewares;
+using MoveLens.API.Telemetry;
 using MoveLens.Application;
 using MoveLens.Infrastructure;
 using MoveLens.Infrastructure.Persistence.Data.Initializer;
 using Serilog;
 
 DotNetEnv.Env.Load();
-Console.WriteLine("STEP 1: BEFORE BUILD");
 var builder = WebApplication.CreateBuilder(args);
-Console.WriteLine("STEP 2: AFTER BUILDER");
 builder.Host.UseSerilog((context, config) =>
-    config.ReadFrom.Configuration(context.Configuration));
+    config
+        .ReadFrom.Configuration(context.Configuration)
+        .WriteTo.OpenTelemetry(endpoint: "http://localhost:4317"));
 
 builder.Services.AddTransient<GlobalExceptionMiddleware>();
 
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
-    .AddPresentation();
-Console.WriteLine("STEP 3: AFTER SERVICES");
+    .AddPresentation()
+    .AddOpenTelemetryServices(builder.Configuration);
 var app = builder.Build();
-Console.WriteLine("STEP 4: AFTER BUILD");
 await app.InitializeDatabaseAsync();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
